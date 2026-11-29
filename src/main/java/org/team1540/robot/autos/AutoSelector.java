@@ -39,7 +39,7 @@ public class AutoSelector {
 
         addAuto("Configured Auto", autoConfigurator::getSelectedAuto);
         autoConfigurator.addChangeListener(auto -> {
-            configuredAuto = configurator.getSelectedAuto();
+            configuredAuto = autoConfigurator.getSelectedAuto();
             if (chooser.get() != null && chooser.get().equals("Configured Auto")) {
                 selectedAuto = configuredAuto;
                 RobotState.getInstance().setSelectedAuto(selectedAuto);
