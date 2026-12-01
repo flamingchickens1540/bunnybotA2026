@@ -10,7 +10,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.function.DoubleSupplier;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
-import org.team1540.robot.subsystems.Arm.ArmConstants.*;
 import org.team1540.robot.util.LoggedTracer;
 import org.team1540.robot.util.LoggedTunableNumber;
 
@@ -77,22 +76,23 @@ public class Arm extends SubsystemBase {
     }
 
     public void holdPosition() {
-        setPosition(getPosition());
+        moveToPosition(getPosition());
     }
 
     // moves arm to position
-    public void setPosition(Rotation2d position) {
+    public void moveToPosition(Rotation2d position) {
         setpoint = Rotation2d.fromRotations(MathUtil.clamp(
                 position.getRotations(),
                 ArmConstants.ARM_MIN_ANGLE.getRotations(),
                 ArmConstants.ARM_MAX_ANGLE.getRotations()));
-        io.setArmSetpoint(setpoint);
+        io.moveToPosition(setpoint);
     }
+
+
 
     // returns arm position
     public Rotation2d getPosition() {
-        //        return inputs.armPosition;
-        return new Rotation2d();
+         return inputs.armPosition;
     }
 
     // changes brake mode
@@ -103,23 +103,15 @@ public class Arm extends SubsystemBase {
     // returns if arm is at setpoint
     @AutoLogOutput(key = "Arm/AtSetpoint")
     public boolean isAtSetpoint() {
-        return MathUtil.isNear(setpoint.getRotations(), getPosition().getRotations(), ArmConstants.ARM_ERROR_TOLERANCE);
+        return MathUtil.isNear(setpoint.getRotations(),
+                getPosition().getRotations(),
+                ArmConstants.ARM_ERROR_TOLERANCE.getRotations());
     }
 
     // returns current setpoint
     @AutoLogOutput(key = "Arm/Setpoint")
     public Rotation2d getSetpoint() {
         return setpoint;
-    }
-
-    // returns a command for moving arm to a setpoint
-    public Command commandToSetpoint(Rotation2d position) {
-        return Commands.run(() -> setPosition(position), this).until(this::isAtSetpoint);
-    }
-
-    // returns a command for moving arm to an arm state
-    public Command commandToSetpoint(ArmState state) {
-        return commandToSetpoint(state.position());
     }
 
     // returns time to setpoint
@@ -135,6 +127,20 @@ public class Arm extends SubsystemBase {
                 new TrapezoidProfile.State(getPosition().getRotations(), inputs.armMotorVelocityRPS),
                 new TrapezoidProfile.State(setpoint.getRotations(), 0));
         return trapezoidProfile.totalTime();
+    }
+
+    // returns a command for moving arm to a setpoint
+    public Command commandMoveToPosition(Rotation2d position) {
+        return Commands.run(() -> moveToPosition(position), this).until(this::isAtSetpoint);
+    }
+
+    // returns a command for moving arm to an arm state
+    public Command commandMoveToState(ArmState state) {
+        return commandMoveToPosition(state.position());
+    }
+
+    public Command zeroMotorPosition(Rotation2d position) {
+        return Commands.runOnce(() -> io.zeroToPosition(position));
     }
 
     // returns a real arm

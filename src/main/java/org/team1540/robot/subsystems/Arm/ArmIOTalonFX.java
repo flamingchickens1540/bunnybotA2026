@@ -58,7 +58,7 @@ class ArmIOTalonFX implements ArmIO {
 
         armTalonFXconfig.Feedback.SensorToMechanismRatio = ArmConstants.ARM_GEAR_RATIO;
 
-        armTalonFXconfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+        armTalonFXconfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
         armTalonFXconfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 
         // Configurating ideal acceleration and cruise velocity for motor
@@ -82,6 +82,7 @@ class ArmIOTalonFX implements ArmIO {
         armTalonFX.optimizeBusUtilization();
     }
 
+    @Override
     // Changes arm pid
     public void setArmPID(double kP, double kI, double kD) {
         Slot0Configs cfgs = armTalonFXconfig.Slot0;
@@ -92,6 +93,7 @@ class ArmIOTalonFX implements ArmIO {
         armTalonFX.getConfigurator().apply(cfgs);
     }
 
+    @Override
     // Changes arm feedforward
     public void setArmFF(double kS, double kV, double kG) {
         Slot0Configs cfgs = armTalonFXconfig.Slot0;
@@ -102,21 +104,30 @@ class ArmIOTalonFX implements ArmIO {
         armTalonFX.getConfigurator().apply(cfgs);
     }
 
+    @Override
     // Makes arm go to setpoint
-    public void setArmSetpoint(Rotation2d rotations) {
+    public void moveToPosition(Rotation2d rotations) {
         armTalonFX.setControl(armPositionReq.withPosition(rotations.getRotations()));
     }
 
+    @Override
     // Makes motor use this voltage
     public void setArmVoltage(double voltage) {
         armTalonFX.setControl(armVoltageReq.withOutput(voltage));
     }
 
+    @Override
     // Changes brake mode
     public void setBrakeMode(boolean isBrakeMode) {
         armTalonFXconfig.MotorOutput.NeutralMode = isBrakeMode ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     }
 
+    @Override
+    public void zeroToPosition(Rotation2d position) {
+        armTalonFX.setPosition(position.getRotations());
+    }
+
+    @Override
     // Updates log data
     public void updateInputs(ArmIOInputs inputs) {
         StatusCode armStatus = BaseStatusSignal.refreshAll(
