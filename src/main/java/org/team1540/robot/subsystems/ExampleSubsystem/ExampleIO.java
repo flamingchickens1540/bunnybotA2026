@@ -1,8 +1,8 @@
-// package frc.robot.subsystems.ExampleSubsystem;
+//package org.team1540.robot.subsystems.ExampleSubsystem;
 //
-// import org.littletonrobotics.junction.AutoLog;
+//import org.littletonrobotics.junction.AutoLog;
 //
-// public interface ExampleIO {
+//public interface ExampleIO {
 //    @AutoLog
 //    class ExampleInputs {
 //        public boolean exampleMotorConnected = true;
@@ -14,4 +14,4 @@
 //    default void updateInputs(ExampleInputs inputs) {}
 //
 //    default void setExampleMotorVoltage(double voltage) {}
-// }
+//}
