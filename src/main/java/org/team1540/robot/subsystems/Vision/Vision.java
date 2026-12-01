@@ -15,14 +15,12 @@ public class Vision extends SubsystemBase {
     }
 
     @Override
-    public void periodic() {
-
-    }
+    public void periodic() {}
 
     public Vision createVisionReal() {
-        return new Vision(new VisionIOPhoton[]{
-                new VisionIOPhoton(VisionConstants.F_CAMERA_NAME, VisionConstants.F_CAMERA_TRANSFORM),
-                new VisionIOPhoton(VisionConstants.B_CAMERA_NAME, VisionConstants.B_CAMERA_TRANSFORM)
+        return new Vision(new VisionIOPhoton[] {
+            new VisionIOPhoton(VisionConstants.F_CAMERA_NAME, VisionConstants.F_CAMERA_TRANSFORM),
+            new VisionIOPhoton(VisionConstants.B_CAMERA_NAME, VisionConstants.B_CAMERA_TRANSFORM)
         });
     }
 }
