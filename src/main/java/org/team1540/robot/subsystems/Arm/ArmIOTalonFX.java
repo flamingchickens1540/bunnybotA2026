@@ -45,6 +45,7 @@ class ArmIOTalonFX implements ArmIO {
         armGains.GravityType = GravityTypeValue.Arm_Cosine;
 
         // Configuring supply limits and hard stops for motor
+        armTalonFXconfig.Feedback.SensorToMechanismRatio = ArmConstants.ARM_GEAR_RATIO;
 
         armTalonFXconfig.CurrentLimits.SupplyCurrentLimitEnable = true;
         armTalonFXconfig.CurrentLimits.SupplyCurrentLimit = ArmConstants.ARM_SUPPLY_LIMIT_AMPS;
@@ -56,9 +57,7 @@ class ArmIOTalonFX implements ArmIO {
         armTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
         armTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = ArmConstants.ARM_MIN_ANGLE.getRotations();
 
-        armTalonFXconfig.Feedback.SensorToMechanismRatio = ArmConstants.ARM_GEAR_RATIO;
-
-        armTalonFXconfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+        armTalonFXconfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
         armTalonFXconfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 
         // Configurating ideal acceleration and cruise velocity for motor

@@ -9,7 +9,7 @@ import org.team1540.robot.subsystems.Arm.Arm;
 
 public class RobotContainer {
     DriverControls driverControls;
-
+    double a = 0;
     Arm arm;
     Trigger x;
     /** The container for the robot. Contains subsystems, IO devices, and commands. */
@@ -22,7 +22,8 @@ public class RobotContainer {
 
     private void configureButtonBindings() {
         driverControls.zeroArm.onTrue(arm.zeroMotorPosition(Rotation2d.kZero));
-        driverControls.moveArm.onTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(15)));
+        driverControls.moveArmDown.onTrue(arm.commandMoveRelative(Rotation2d.fromDegrees(30)));
+        driverControls.moveArmUp.onTrue(arm.commandMoveRelative(Rotation2d.fromDegrees(-30)));
     }
 
     private void configureAutoRoutines() {}

@@ -25,7 +25,7 @@ public class Arm extends SubsystemBase {
     // States of the arm
     public enum ArmState {
         STOW(new LoggedTunableNumber("Arm/Setpoints/Stow", 0)),
-        INTAKE_STANDING(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingDegrees", 180)),
+        INTAKE_UPRIGHT(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingDegrees", 180)),
         INTAKE_TIPPED(new LoggedTunableNumber("Arm/Setpoints/IntakeTippedDegrees", 160));
 
         private final DoubleSupplier positionDegrees;
@@ -76,23 +76,17 @@ public class Arm extends SubsystemBase {
     }
 
     public void holdPosition() {
-        moveToPosition(getPosition());
+        moveToSetpoint();
     }
 
     // moves arm to position
-    public void moveToPosition(Rotation2d position) {
-        setpoint = Rotation2d.fromRotations(MathUtil.clamp(
-                position.getRotations(),
-                ArmConstants.ARM_MIN_ANGLE.getRotations(),
-                ArmConstants.ARM_MAX_ANGLE.getRotations()));
+    public void moveToSetpoint() {
         io.moveToPosition(setpoint);
     }
 
-
-
     // returns arm position
     public Rotation2d getPosition() {
-         return inputs.armPosition;
+        return inputs.armPosition;
     }
 
     // changes brake mode
@@ -103,9 +97,8 @@ public class Arm extends SubsystemBase {
     // returns if arm is at setpoint
     @AutoLogOutput(key = "Arm/AtSetpoint")
     public boolean isAtSetpoint() {
-        return MathUtil.isNear(setpoint.getRotations(),
-                getPosition().getRotations(),
-                ArmConstants.ARM_ERROR_TOLERANCE.getRotations());
+        return MathUtil.isNear(
+                setpoint.getRotations(), getPosition().getRotations(), ArmConstants.ARM_ERROR_TOLERANCE.getRotations());
     }
 
     // returns current setpoint
@@ -131,16 +124,44 @@ public class Arm extends SubsystemBase {
 
     // returns a command for moving arm to a setpoint
     public Command commandMoveToPosition(Rotation2d position) {
-        return Commands.run(() -> moveToPosition(position), this).until(this::isAtSetpoint);
+        return Commands.run(
+                        () -> {
+                            setpoint = Rotation2d.fromRotations(MathUtil.clamp(
+                                    position.getRotations(),
+                                    ArmConstants.ARM_MIN_ANGLE.getRotations(),
+                                    ArmConstants.ARM_MAX_ANGLE.getRotations()));
+                            moveToSetpoint();
+                        },
+                        this)
+                .until(this::isAtSetpoint);
     }
 
+    public Command commandMoveRelative(Rotation2d amount) {
+        return Commands.run(() -> {
+                    setpoint = Rotation2d.fromRotations(MathUtil.clamp(
+                            amount.getRotations() + setpoint.getRotations(),
+                            ArmConstants.ARM_MIN_ANGLE.getRotations(),
+                            ArmConstants.ARM_MAX_ANGLE.getRotations()));
+                    moveToSetpoint();
+                },
+                this
+        ).until(this::isAtSetpoint);
+    }
     // returns a command for moving arm to an arm state
     public Command commandMoveToState(ArmState state) {
         return commandMoveToPosition(state.position());
     }
 
+
     public Command zeroMotorPosition(Rotation2d position) {
         return Commands.runOnce(() -> io.zeroToPosition(position));
+    }
+
+    public Command performZeroOperation() {
+        return Commands.run(
+                () ->io.setArmVoltage(-4),this).
+                until(() -> this.inputs.armSupplyCurrentAmps >= 60).
+                andThen(zeroMotorPosition(Rotation2d.fromDegrees(-90)));
     }
 
     // returns a real arm
