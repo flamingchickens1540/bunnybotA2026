@@ -24,9 +24,12 @@ public class Arm extends SubsystemBase {
 
     // States of the arm
     public enum ArmState {
-        STOW(new LoggedTunableNumber("Arm/Setpoints/Stow", 0)),
-        INTAKE_UPRIGHT(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingDegrees", 180)),
-        INTAKE_TIPPED(new LoggedTunableNumber("Arm/Setpoints/IntakeTippedDegrees", 160));
+        STOW(new LoggedTunableNumber("Arm/Setpoints/Stow", 100)),
+
+        INTAKE_TIPPED(new LoggedTunableNumber("Arm/Setpoints/IntakeTippedDegrees", -20)),
+        INTAKE_UPRIGHT(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingDegrees", 0)),
+        INTAKE_UPRIGHT_INVERTED(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingInvertedDegrees",20));
+
 
         private final DoubleSupplier positionDegrees;
 
