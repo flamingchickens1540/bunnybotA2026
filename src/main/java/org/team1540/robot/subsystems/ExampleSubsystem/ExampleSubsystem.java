@@ -9,6 +9,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+/**
+ * WPILib template subsystem kept as a reference for new subsystems. It is not used on the
+ * robot.
+ */
 public class ExampleSubsystem extends SubsystemBase {
     ExampleIOTalonFX io = new ExampleIOTalonFX();
     //    ExampleInputsAutoLogged inputs = new ExampleInputsAutoLogged();
@@ -32,7 +36,7 @@ public class ExampleSubsystem extends SubsystemBase {
                         )
                 .andThen(Commands.waitSeconds(2))
                 .andThen(
-                        () -> io.setExampleMotorVoltage(-12) // set to full still
+                        () -> io.setExampleMotorVoltage(-12) // also full backwards; use 0 to stop
                         );
     }
 
@@ -46,14 +50,14 @@ public class ExampleSubsystem extends SubsystemBase {
         return false;
     }
 
+    /** Runs once per scheduler loop. Does nothing yet. */
     @Override
     public void periodic() {
-        // This method will be called once per scheduler run
         // io.updateInputs(inputs);
     }
 
+    /** Runs once per scheduler loop in simulation. Does nothing yet. */
     @Override
     public void simulationPeriodic() {
-        // This method will be called once per scheduler run during simulation
     }
 }
