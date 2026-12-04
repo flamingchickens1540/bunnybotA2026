@@ -14,9 +14,14 @@ public class Wrist {
         STOW_CONE_INVERTED(new LoggedTunableNumber("Wrist/Setpoints/StowConeInverted", 280)),
 
         // Intake States
-        INTAKE_UPRIGHT(new LoggedTunableNumber("Wrist/Setpoints/IntakeStandingDegrees", 30)),
         INTAKE_TIPPED(new LoggedTunableNumber("Wrist/Setpoints/IntakeTippedDegrees", 70)),
-        INTAKE_UPRIGHT_INVERTED(new LoggedTunableNumber("Wrist/Setpoints/IntakeUprightInvertedDegrees", 210));
+        INTAKE_UPRIGHT(new LoggedTunableNumber("Wrist/Setpoints/IntakeStandingDegrees", 30)),
+        INTAKE_UPRIGHT_INVERTED(new LoggedTunableNumber("Wrist/Setpoints/IntakeUprightInvertedDegrees", 210)),
+
+        // Score States
+        SCORE_NORMAL(new LoggedTunableNumber("Wrist/Setpoints/IntakeStandingDegrees", 30)),
+        SCORE_INVERTED(new LoggedTunableNumber("Wrist/Setpoints/IntakeUprightInvertedDegrees", 210));
+
 
         private final DoubleSupplier positionDegrees;
 

@@ -28,10 +28,15 @@ public class Arm extends SubsystemBase {
         STOW(new LoggedTunableNumber("Arm/Setpoints/Stow", 100)),
         STOW_CONE(new LoggedTunableNumber("Arm/Setpoints/StowCone", 100)),
         STOW_CONE_INVERTED(new LoggedTunableNumber("Arm/Setpoints/StowCone", 45)),
+
         // Intake States
         INTAKE_TIPPED(new LoggedTunableNumber("Arm/Setpoints/IntakeTippedDegrees", -20)),
         INTAKE_UPRIGHT(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingDegrees", 0)),
-        INTAKE_UPRIGHT_INVERTED(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingInvertedDegrees", 0));
+        INTAKE_UPRIGHT_INVERTED(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingInvertedDegrees", 0)),
+
+        // Score States
+        SCORE_NORMAL(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingDegrees", 0)),
+        SCORE_INVERTED(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingInvertedDegrees", 0));
 
         private final DoubleSupplier positionDegrees;
 

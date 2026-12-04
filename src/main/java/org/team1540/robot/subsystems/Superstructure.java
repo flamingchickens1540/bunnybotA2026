@@ -12,23 +12,46 @@ import org.team1540.robot.subsystems.Wrist.Wrist;
 public class Superstructure {
     public enum SuperstructureState {
         // GOOD
-        STOW(Elevator.ElevatorState.STOW, Arm.ArmState.STOW, Wrist.WristState.STOW),
+        STOW(
+                Elevator.ElevatorState.STOW,
+                Arm.ArmState.STOW,
+                Wrist.WristState.STOW),
         // GOOD
-        INTAKE_TIPPED(Elevator.ElevatorState.INTAKE_TIPPED, Arm.ArmState.INTAKE_TIPPED, Wrist.WristState.INTAKE_TIPPED),
+        STOW_CONE
+                (Elevator.ElevatorState.STOW,
+                Arm.ArmState.STOW_CONE,
+                Wrist.WristState.STOW_CONE),
+        // GOOD
+        STOW_CONE_INVERTED(
+                Elevator.ElevatorState.STOW,
+                Arm.ArmState.STOW_CONE_INVERTED,
+                Wrist.WristState.STOW_CONE_INVERTED),
+        // GOOD
+        INTAKE_TIPPED(
+                Elevator.ElevatorState.INTAKE_TIPPED,
+                Arm.ArmState.INTAKE_TIPPED,
+                Wrist.WristState.INTAKE_TIPPED),
         // GOOD
         INTAKE_UPRIGHT(
-                Elevator.ElevatorState.INTAKE_UPRIGHT, Arm.ArmState.INTAKE_UPRIGHT, Wrist.WristState.INTAKE_UPRIGHT),
+                Elevator.ElevatorState.INTAKE_UPRIGHT,
+                Arm.ArmState.INTAKE_UPRIGHT,
+                Wrist.WristState.INTAKE_UPRIGHT),
         // GOOD
         INTAKE_UPRIGHT_INVERTED(
                 Elevator.ElevatorState.INTAKE_UPRIGHT_INVERTED,
                 Arm.ArmState.INTAKE_UPRIGHT_INVERTED,
                 Wrist.WristState.INTAKE_UPRIGHT_INVERTED),
-        // GOOD
-        STOW_CONE(Elevator.ElevatorState.STOW, Arm.ArmState.STOW_CONE, Wrist.WristState.STOW_CONE),
+        SCORE_NORMAL(
+                Elevator.ElevatorState.SCORE_NORMAL,
+                Arm.ArmState.SCORE_NORMAL,
+                Wrist.WristState.SCORE_NORMAL),
+        SCORE_INVERTED(
+                Elevator.ElevatorState.SCORE_INVERTED,
+                Arm.ArmState.SCORE_INVERTED,
+                Wrist.WristState.SCORE_INVERTED);
 
-        // GOOD
-        STOW_CONE_INVERTED(
-                Elevator.ElevatorState.STOW, Arm.ArmState.STOW_CONE_INVERTED, Wrist.WristState.STOW_CONE_INVERTED);
+
+
 
         public final Elevator.ElevatorState elevatorState;
         public final Arm.ArmState armState;
@@ -71,6 +94,50 @@ public class Superstructure {
                     final Elevator.ElevatorState elevatorState;
                     final Wrist.WristState wristState;
 
+                    switch (goalState) {
+                        case STOW -> {
+                            if (!intake.hasCone()) state = goalState;
+                        }
+                        case STOW_CONE -> {
+                            // we can go to this if
+                            // we don't have a cone backwards
+                            if (state != SuperstructureState.INTAKE_UPRIGHT_INVERTED && intake.hasCone())
+                                state = goalState;
+                            else state = SuperstructureState.STOW;
+                        }
+                        case STOW_CONE_INVERTED -> {
+                            // we can go to this if
+                            // we dont have a cone forwards
+                            if (state != SuperstructureState.INTAKE_UPRIGHT &
+                                    state != SuperstructureState.INTAKE_TIPPED &
+                                    intake.hasCone())
+                                state = goalState;
+                            else state = SuperstructureState.STOW;
+
+                        }
+                        case INTAKE_TIPPED -> {
+                            // we can go to this if
+                            // we dont have a cone
+                            if (!intake.hasCone()) state = goalState;
+                        }
+                        case INTAKE_UPRIGHT -> {
+                            // we can go to this if
+                            // we dont have a cone
+                            if (!intake.hasCone()) state = goalState;
+                        }
+                        case INTAKE_UPRIGHT_INVERTED -> {
+                            // we can go to this if
+                            // we dont have a cone
+                            if (!intake.hasCone()) state = goalState;
+                        }
+                        case SCORE_NORMAL -> {
+                            if (state != SuperstructureState.INTAKE_UPRIGHT_INVERTED) state = goalState;
+                        }
+                        case SCORE_INVERTED -> {
+                            if (state != SuperstructureState.INTAKE_TIPPED && state != SuperstructureState.INTAKE_UPRIGHT) state = goalState;
+                        }
+                    }
+
 
 
                     /*
@@ -86,21 +153,25 @@ public class Superstructure {
                     Do:
                     1. State is to stow inverted
                      */
-                    if (
-                            (this.state == SuperstructureState.STOW_CONE_INVERTED ||
-                            this.state == SuperstructureState.INTAKE_UPRIGHT_INVERTED)
-                            && (goalState == SuperstructureState.STOW ||
-                            goalState == SuperstructureState.STOW_CONE ||
-                            goalState == SuperstructureState.INTAKE_TIPPED)
-                            && intake.hasCone()) {
-                        this.state =  SuperstructureState.STOW_CONE_INVERTED;
-                    }
-
-                    if (
-                            (this.state == SuperstructureState.STOW_CONE)
-                            && (goalState == SuperstructureState.STOW_CONE_INVERTED ||
-                            goalState ==)
-                    )
+//                    if (
+//                            (this.state == SuperstructureState.STOW_CONE_INVERTED ||
+//                            this.state == SuperstructureState.INTAKE_UPRIGHT_INVERTED)
+//                            && (goalState == SuperstructureState.STOW ||
+//                            goalState == SuperstructureState.STOW_CONE ||
+//                            goalState == SuperstructureState.INTAKE_TIPPED)
+//                            && intake.hasCone()
+//                    ) {
+//                        this.state =  SuperstructureState.STOW_CONE_INVERTED;
+//                    }
+//
+//
+//                    if (
+//                            (this.state == SuperstructureState.STOW_CONE)
+//                                    && (goalState == SuperstructureState.STOW_CONE_INVERTED ||
+//                                    goalState == SuperstructureState.STOW)
+//                    ) {
+//                       this.state
+//                    }
 
                     /*
                     State errors that will break something:
@@ -116,32 +187,32 @@ public class Superstructure {
                      */
 
 
-
                     // Only safeguard for arm:
-                    // 1. If we have a cone the arm state must reflect that.
-                    if (intake.hasCone() && this.state.armState == Arm.ArmState.STOW) {
-                        armState = Arm.ArmState.STOW_CONE;
-                    } else armState = this.state.armState;
-
-                    // No safeguard for elevator I can think of yet.
-                    elevatorState = this.state.elevatorState;
+//                    // 1. If we have a cone the arm state must reflect that.
+//                    if (intake.hasCone() && this.state.armState == Arm.ArmState.STOW) {
+//                        armState = Arm.ArmState.STOW_CONE;
+//                    } else armState = this.state.armState;
+//
+//                    // No safeguard for elevator I can think of yet.
+//                    elevatorState = this.state.elevatorState;
 
                     // Only safeguard for wrist:
                     // 1. If we have a cone that was picket up backwards we cannot stow normally
-                    if (intake.hasCone()
-                            && this.state.intakeState == Wrist.WristState.STOW
-                            && actionState.intakeState != Wrist.WristState.INTAKE_UPRIGHT_INVERTED) {
-                        wristState = Wrist.WristState.STOW_CONE;
-                    } else wristState = this.state.intakeState;
-
-                    // if elelvator intake tippeD
-                    elevator.goToSetpoint(elevatorState);
-                    arm.commandMoveToState(armState);
-                    wrist.commandMoveToState(wristState);
-
-                    this.actionState = this.state;
-                },
-                (Subsystem) this);
+//                    if (intake.hasCone()
+//                            && this.state.intakeState == Wrist.WristState.STOW
+//                            && actionState.intakeState != Wrist.WristState.INTAKE_UPRIGHT_INVERTED) {
+//                        wristState = Wrist.WristState.STOW_CONE;
+//                    } else wristState = this.state.intakeState;
+//
+//                    // if elelvator intake tippeD
+//                    elevator.goToSetpoint(elevatorState);
+//                    arm.commandMoveToState(armState);
+//                    wrist.commandMoveToState(wristState);
+//
+//                    this.actionState = this.state;
+//                },
+//                (Subsystem) this);}
+                }, (Subsystem) this);
     }
 }
 //final double elevatorChange = state.elevatorState.position - goalState.elevatorState.position;
