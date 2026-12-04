@@ -2,10 +2,9 @@ package org.team1540.robot.subsystems.Vision;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform3d;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+
+import java.util.*;
+
 import org.photonvision.EstimatedRobotPose;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
@@ -19,7 +18,7 @@ public class VisionIOPhoton extends VisionIO {
     final Transform3d cameraTransform;
     final PhotonPoseEstimator poseEstimator;
 
-    private Set<Integer> lastSeenTagIds;
+    private Set<Integer> lastSeenTagIds = new HashSet<>();
 
     public VisionIOPhoton(String name, Transform3d cameraTransform) {
         super(name);
@@ -32,6 +31,7 @@ public class VisionIOPhoton extends VisionIO {
     public void updateInputs(VisionIOInputs inputs) {
         ArrayList<PoseObservation> poseObs = new ArrayList<>();
         ArrayList<SingleTagObservation> singleTagObs = new ArrayList<>();
+        lastSeenTagIds.clear();
 
         for (PhotonPipelineResult result : camera.getAllUnreadResults()) {
             Optional<EstimatedRobotPose> estimatedResult = poseEstimator.estimateCoprocMultiTagPose(result);
