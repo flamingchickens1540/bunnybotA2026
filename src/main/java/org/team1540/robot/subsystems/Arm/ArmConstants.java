@@ -18,17 +18,17 @@ public class ArmConstants {
     public static int ARM_MOTOR_ID = 32;
 
     /** Proportional gain, in volts per rotation of error. */
-    public static double ARM_KP = 15;
+    public static double ARM_KP = 40;
     /** Integral gain, in volts per (rotation × second) of error. */
-    public static double ARM_KI = 5;
+    public static double ARM_KI = 0;
     /** Derivative gain, in volts per rotation/s of error. */
     public static double ARM_KD = 1;
     /** Static-friction feedforward, in volts. */
-    public static double ARM_KS = 0;
+    public static double ARM_KS = 0.15;
     /** Velocity feedforward, in volts per rotation/s. */
-    public static double ARM_KV = 0;
+    public static double ARM_KV = 8.5;
     /** Gravity feedforward at horizontal, in volts. Applied with cosine scaling. */
-    public static double ARM_KG = 0;
+    public static double ARM_KG = 0.3;
 
     /** Supply current limit, in amps. */
     public static double ARM_SUPPLY_LIMIT_AMPS = 65;
