@@ -24,14 +24,14 @@ public class Arm extends SubsystemBase {
 
     // States of the arm
     public enum ArmState {
+        // Stow States
         STOW(new LoggedTunableNumber("Arm/Setpoints/Stow", 100)),
-        STOW_CONE(new LoggedTunableNumber("Arm/Setpoints/StowCone",100)),
-        STOW_CONE_INVERTED(new LoggedTunableNumber("Arm/Setpoints/StowCone",45)),
+        STOW_CONE(new LoggedTunableNumber("Arm/Setpoints/StowCone", 100)),
+        STOW_CONE_INVERTED(new LoggedTunableNumber("Arm/Setpoints/StowCone", 45)),
+        // Intake States
         INTAKE_TIPPED(new LoggedTunableNumber("Arm/Setpoints/IntakeTippedDegrees", -20)),
         INTAKE_UPRIGHT(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingDegrees", 0)),
         INTAKE_UPRIGHT_INVERTED(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingInvertedDegrees", 0));
-
-
 
         private final DoubleSupplier positionDegrees;
 
@@ -142,17 +142,18 @@ public class Arm extends SubsystemBase {
     }
 
     public Command commandMoveRelative(Rotation2d amount) {
-        return Commands.run(
-                        () -> {
-                            setpoint = Rotation2d.fromRotations(MathUtil.clamp(
+        return Commands.runOnce(
+                        () -> setpoint = Rotation2d.fromRotations(MathUtil.clamp(
                                     amount.getRotations() + setpoint.getRotations(),
                                     ArmConstants.ARM_MIN_ANGLE.getRotations(),
-                                    ArmConstants.ARM_MAX_ANGLE.getRotations()));
-                            moveToSetpoint();
-                        },
+                                    ArmConstants.ARM_MAX_ANGLE.getRotations()))
+                        ,
                         this)
+                .andThen(Commands.run(this::moveToSetpoint, this))
                 .until(this::isAtSetpoint);
     }
+
+
     // returns a command for moving arm to an arm state
     public Command commandMoveToState(ArmState state) {
         return commandMoveToPosition(state.position());
@@ -162,7 +163,7 @@ public class Arm extends SubsystemBase {
         return Commands.runOnce(() -> io.zeroToPosition(position));
     }
 
-    public Command performZeroOperation() {
+    public Command performZeroingSequence() {
         return Commands.run(() -> io.setArmVoltage(-4), this)
                 .until(() -> this.inputs.armSupplyCurrentAmps >= 60)
                 .andThen(zeroMotorPosition(Rotation2d.fromDegrees(-90)));

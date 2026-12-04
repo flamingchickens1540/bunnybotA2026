@@ -1,20 +1,19 @@
 package org.team1540.robot.subsystems.Wrist;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
-import java.util.function.DoubleSupplier;
-
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import org.team1540.robot.subsystems.Arm.Arm;
-import org.team1540.robot.subsystems.Arm.ArmConstants;
+import java.util.function.DoubleSupplier;
 import org.team1540.robot.util.LoggedTunableNumber;
 
 public class Wrist {
     public enum WristState {
-        STOW(new LoggedTunableNumber("Wrist/Setpoints/Stow", 90)),
-        STOW_CONE(new LoggedTunableNumber("Wrist/Setpoints/StowCone",110)),
-        STOW_CONE_INVERTED(new LoggedTunableNumber("Wrist/Setpoints/StowConeInverted",280)),
+        // Stow States
+        STOW(new LoggedTunableNumber("Wrist/Setpoints/Stow", 100)),
+        STOW_CONE(new LoggedTunableNumber("Wrist/Setpoints/StowCone", 110)),
+        STOW_CONE_INVERTED(new LoggedTunableNumber("Wrist/Setpoints/StowConeInverted", 280)),
+
+        // Intake States
         INTAKE_UPRIGHT(new LoggedTunableNumber("Wrist/Setpoints/IntakeStandingDegrees", 30)),
         INTAKE_TIPPED(new LoggedTunableNumber("Wrist/Setpoints/IntakeTippedDegrees", 70)),
         INTAKE_UPRIGHT_INVERTED(new LoggedTunableNumber("Wrist/Setpoints/IntakeUprightInvertedDegrees", 210));
@@ -30,6 +29,10 @@ public class Wrist {
         }
     }
 
+    public Rotation2d getPosition() {
+        return new Rotation2d();
+    }
+
     public Command commandMoveToPosition(Rotation2d position) {
         return Commands.print("Nada");
     }
@@ -37,5 +40,4 @@ public class Wrist {
     public Command commandMoveToState(WristState state) {
         return commandMoveToPosition(state.position());
     }
-
 }

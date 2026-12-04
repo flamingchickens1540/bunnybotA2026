@@ -5,16 +5,14 @@ import edu.wpi.first.wpilibj2.command.Commands;
 
 public class Elevator {
     public enum ElevatorState {
+        // Stow State
         STOW(0),
+        // Intake State
         INTAKE_TIPPED(0),
         INTAKE_UPRIGHT(15.5 * 0.0254),
-        INTAKE_UPRIGHT_INVERTED(3 * 0.0254),
+        INTAKE_UPRIGHT_INVERTED(3 * 0.0254);
 
-        DROP_SCORING_MIN(0.5),
-        ARM_SCORING_MIN(0.75),
-        INVERSE_SCORING_MIN(1);
-
-        private final double position;
+        public final double position;
 
         ElevatorState(double position) {
             this.position = position;

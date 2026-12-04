@@ -19,6 +19,7 @@ public class DriverControls {
     public final Trigger moveArmUp;
     public final Trigger zeroArm;
     public final Trigger moveArmDown;
+    public final Trigger resetGoal;
 
     public DriverControls(int port) {
         CommandXboxController controller = new CommandXboxController(port);
@@ -32,5 +33,6 @@ public class DriverControls {
         moveArmDown = controller.x();
         zeroArm = controller.a();
         moveArmUp = controller.b();
+        resetGoal = controller.y();
     }
 }
