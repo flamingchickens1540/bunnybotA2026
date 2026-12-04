@@ -23,6 +23,5 @@ public class ArmConstants {
     public static double ARM_CRUISE_VELOCITY_RPS = 3;
     public static double ARM_ACCELERATION_RPS2 = 3.5;
 
-
     public static Rotation2d ARM_ERROR_TOLERANCE = Rotation2d.fromDegrees(3);
 }

@@ -26,7 +26,6 @@ public class RobotContainer {
         driverControls.moveArmDown.onTrue(arm.commandMoveRelative(Rotation2d.fromDegrees(30)));
         driverControls.moveArmUp.onTrue(arm.commandMoveRelative(Rotation2d.fromDegrees(-30)));
         driverControls.resetGoal.onTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(0)));
-
     }
 
     private void configureAutoRoutines() {}

@@ -144,15 +144,13 @@ public class Arm extends SubsystemBase {
     public Command commandMoveRelative(Rotation2d amount) {
         return Commands.runOnce(
                         () -> setpoint = Rotation2d.fromRotations(MathUtil.clamp(
-                                    amount.getRotations() + setpoint.getRotations(),
-                                    ArmConstants.ARM_MIN_ANGLE.getRotations(),
-                                    ArmConstants.ARM_MAX_ANGLE.getRotations()))
-                        ,
+                                amount.getRotations() + setpoint.getRotations(),
+                                ArmConstants.ARM_MIN_ANGLE.getRotations(),
+                                ArmConstants.ARM_MAX_ANGLE.getRotations())),
                         this)
                 .andThen(Commands.run(this::moveToSetpoint, this))
                 .until(this::isAtSetpoint);
     }
-
 
     // returns a command for moving arm to an arm state
     public Command commandMoveToState(ArmState state) {
