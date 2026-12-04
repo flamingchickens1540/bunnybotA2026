@@ -37,7 +37,7 @@ public class IntakeIOTalonFX implements IntakeIO {
         config.CurrentLimits.SupplyCurrentLimitEnable = supplyCurrentLimitEnabled;
         config.CurrentLimits.SupplyCurrentLimit = intakeSupplyLimitAmps;
 
-        // need to configure stator current limit once vals are confirmed
+        // need to configure stator current limit once values are confirmed
 
         // need to confirm whether clockwise or counterclockwise direction of rotation is positive
         config.MotorOutput.Inverted = intakeInverted;
