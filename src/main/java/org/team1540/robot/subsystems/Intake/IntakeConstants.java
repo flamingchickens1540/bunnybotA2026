@@ -4,7 +4,6 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 public final class IntakeConstants {
-    // need intake motor CAN ID, will be found later w Phoenix tuner
     public static final int motorID = 7;
     // from documentation
     public static final double gearRatio = 2;
