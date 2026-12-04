@@ -15,11 +15,10 @@ public final class IntakeConstants {
     public static final double intakeSupplyLimitAmps = 40;
     public static final boolean supplyCurrentLimitEnabled = true;
 
+    public static final double intakeStatorLimit = 40;
+    public static final boolean statorCurrentLimitEnabled = true;
+
     // need to verify before deployment
     public static final InvertedValue intakeInverted = InvertedValue.CounterClockwise_Positive;
     public static final NeutralModeValue intakeNeutralMode = NeutralModeValue.Coast;
-
-    // need to get stator current limit --- placeholder
-    public static final double intakeStatorLimit = 40;
-    public static final boolean statorCurrentLimitEnabled = true;
 }
