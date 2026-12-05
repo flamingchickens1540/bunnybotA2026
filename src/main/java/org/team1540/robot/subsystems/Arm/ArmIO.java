@@ -86,4 +86,6 @@ public interface ArmIO {
      * @param isBrakeMode {@code true} for brake mode, {@code false} for coast mode
      */
     default void setBrakeMode(boolean isBrakeMode) {}
+
+    default void setSoftwareLimits(boolean state) {}
 }

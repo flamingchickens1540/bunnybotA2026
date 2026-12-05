@@ -16,10 +16,14 @@ public class DriverControls {
 
     public final Trigger zeroDriveOrientation; // Zero field orientation controls
 
-    public final Trigger moveArmUp;
     public final Trigger zeroArm;
+
+    public final Trigger intakeTipped;
+    public final Trigger intakeInverse;
+
     public final Trigger moveArmDown;
-    public final Trigger resetGoal;
+
+    public final Trigger moveArmUp;
 
     public DriverControls(int port) {
         CommandXboxController controller = new CommandXboxController(port);
@@ -30,9 +34,13 @@ public class DriverControls {
         driveRotation = () -> -controller.getRightX();
 
         zeroDriveOrientation = controller.start();
-        moveArmDown = controller.x();
+
+        moveArmDown = controller.povDown();
+        moveArmUp = controller.povUp();
+
         zeroArm = controller.a();
-        moveArmUp = controller.b();
-        resetGoal = controller.y();
+
+        intakeTipped = controller.povLeft();
+        intakeInverse = controller.povRight();
     }
 }

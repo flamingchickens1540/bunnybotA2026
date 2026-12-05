@@ -58,6 +58,5 @@ public class ExampleSubsystem extends SubsystemBase {
 
     /** Runs once per scheduler loop in simulation. Does nothing yet. */
     @Override
-    public void simulationPeriodic() {
-    }
+    public void simulationPeriodic() {}
 }

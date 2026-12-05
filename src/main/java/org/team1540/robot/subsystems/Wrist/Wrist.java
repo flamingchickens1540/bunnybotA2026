@@ -40,7 +40,6 @@ public class Wrist {
         /** Scoring a cone held inverted. Default 210°. */
         SCORE_INVERTED(new LoggedTunableNumber("Wrist/Setpoints/IntakeUprightInvertedDegrees", 210));
 
-
         /** Supplies this state's target angle, in degrees. */
         private final DoubleSupplier positionDegrees;
 

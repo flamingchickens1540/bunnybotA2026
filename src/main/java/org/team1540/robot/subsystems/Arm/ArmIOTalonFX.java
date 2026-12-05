@@ -89,6 +89,7 @@ class ArmIOTalonFX implements ArmIO {
         armTalonFX.getConfigurator().apply(armTalonFXconfig);
 
         // Update logged signals at 50 Hz and turn off all others to save CAN bandwidth
+        armTalonFX.optimizeBusUtilization();
         BaseStatusSignal.setUpdateFrequencyForAll(
                 50,
                 armStatorCurrent,
@@ -98,7 +99,6 @@ class ArmIOTalonFX implements ArmIO {
                 armMotorTemp,
                 armVelocity,
                 armPIDError);
-        armTalonFX.optimizeBusUtilization();
     }
 
     /**
@@ -140,6 +140,12 @@ class ArmIOTalonFX implements ArmIO {
     @Override
     public void moveToPosition(Rotation2d rotations) {
         armTalonFX.setControl(armPositionReq.withPosition(rotations.getRotations()));
+    }
+
+    public void setSoftLimits(boolean state) {
+        armTalonFXconfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = state;
+        armTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = state;
+        armTalonFX.getConfigurator().apply(armTalonFXconfig);
     }
 
     /**

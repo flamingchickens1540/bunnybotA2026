@@ -31,7 +31,6 @@ public class Elevator {
         /** Scoring a cone held inverted (30 in ≈ 0.762 m). */
         SCORE_INVERTED(30 * 0.0254);
 
-
         /** Target height, in meters. */
         public final double position;
 

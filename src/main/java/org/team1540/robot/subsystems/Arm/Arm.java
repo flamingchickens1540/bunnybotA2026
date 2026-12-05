@@ -58,11 +58,11 @@ public class Arm extends SubsystemBase {
 
         // Intake States
         /** Intaking a cone lying on its side. Default -20°. */
-        INTAKE_TIPPED(new LoggedTunableNumber("Arm/Setpoints/IntakeTippedDegrees", -20)),
+        INTAKE_TIPPED(new LoggedTunableNumber("Arm/Setpoints/IntakeTippedDegrees", 100)),
         /** Intaking a standing cone. Default 0°. */
         INTAKE_UPRIGHT(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingDegrees", 0)),
         /** Intaking a standing cone from the inverted side. Default 0°. */
-        INTAKE_UPRIGHT_INVERTED(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingInvertedDegrees", 0)),
+        INTAKE_UPRIGHT_INVERTED(new LoggedTunableNumber("Arm/Setpoints/IntakeStandingInvertedDegrees", 45)),
 
         // Score States
         /** Scoring a cone held normally. Default 0°. */
@@ -306,9 +306,17 @@ public class Arm extends SubsystemBase {
      * @return the zeroing command
      */
     public Command performZeroingSequence() {
-        return Commands.run(() -> io.setArmVoltage(-4), this)
-                .until(() -> this.inputs.armSupplyCurrentAmps >= 60)
-                .andThen(zeroMotorPosition(Rotation2d.fromDegrees(-90)));
+        return Commands.run(() -> {
+                    io.setArmVoltage(-8);
+                })
+                .until(() -> Commands.waitSeconds(0.5).isFinished())
+                .andThen(Commands.waitUntil(() -> Math.abs(inputs.armStatorCurrentAmps) > 40))
+                .andThen((zeroMotorPosition(Rotation2d.kZero)))
+                .andThen(() -> io.setArmVoltage(0));
+        //
+        //    until(() -> this.inputs.armSupplyCurrentAmps >= 40)
+        //                .andThen(zeroMotorPosition(Rotation2d.fromDegrees(-90)));
+
     }
 
     /**
