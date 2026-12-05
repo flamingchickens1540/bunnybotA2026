@@ -142,7 +142,8 @@ class ArmIOTalonFX implements ArmIO {
         armTalonFX.setControl(armPositionReq.withPosition(rotations.getRotations()));
     }
 
-    public void setSoftLimits(boolean state) {
+    @Override
+    public void setSoftwareLimits(boolean state) {
         armTalonFXconfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = state;
         armTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = state;
         armTalonFX.getConfigurator().apply(armTalonFXconfig);
