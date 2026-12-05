@@ -16,22 +16,18 @@ public class IntakeIOTalonFX implements IntakeIO {
         if (motorID < 0) throw new IllegalStateException("Confirm CAN ID of intake motor");
         else return motorID;
     }
-    // reference to intake motor controller
+
     private final TalonFX motor = new TalonFX(getMotorID());
 
-    // declaring signal fields to read info from motor
     private final StatusSignal<AngularVelocity> velocity = motor.getVelocity();
     private final StatusSignal<Voltage> appliedVoltage = motor.getMotorVoltage();
     private final StatusSignal<Current> supplyCurrent = motor.getSupplyCurrent();
     private final StatusSignal<Current> statorCurrent = motor.getStatorCurrent();
     private final StatusSignal<Temperature> temperature = motor.getDeviceTemp();
 
-    // requires 0.5 secs of successful communication b4 reporting motor to be connected
     private final Debouncer motorConnectedDebounce = new Debouncer(0.5);
 
-    // no-arg constructor
     public IntakeIOTalonFX() {
-        // create motor config
         TalonFXConfiguration config = new TalonFXConfiguration();
 
         config.CurrentLimits.SupplyCurrentLimitEnable = supplyCurrentLimitEnabled;
@@ -40,13 +36,10 @@ public class IntakeIOTalonFX implements IntakeIO {
         config.CurrentLimits.StatorCurrentLimitEnable = statorCurrentLimitEnabled;
         config.CurrentLimits.StatorCurrentLimit = intakeStatorLimit;
 
-        // need to confirm whether clockwise or counterclockwise direction of rotation is positive
         config.MotorOutput.Inverted = intakeInverted;
 
-        // need to confirm whether initial neutral mode is brake or coast
         config.MotorOutput.NeutralMode = intakeNeutralMode;
 
-        // 50 updates per second of status signals
         BaseStatusSignal.setUpdateFrequencyForAll(
                 50, velocity, appliedVoltage, supplyCurrent, statorCurrent, temperature);
         motor.getConfigurator().apply(config);
@@ -71,9 +64,7 @@ public class IntakeIOTalonFX implements IntakeIO {
 
     @Override
     public void setBrakeMode(boolean isBrakeMode) {
-        // if isBrakeMode is true, set intake motor to brake mode
         if (isBrakeMode) motor.setNeutralMode(NeutralModeValue.Brake);
-        // otherwise, set intake motor to coast mode
         else motor.setNeutralMode(NeutralModeValue.Coast);
     }
 }

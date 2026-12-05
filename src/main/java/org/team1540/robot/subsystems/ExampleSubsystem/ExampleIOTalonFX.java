@@ -8,11 +8,6 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 
-/**
- * Real-hardware {@link ExampleIO} for a single TalonFX (CAN ID
- * {@link ExampleSubsystemConstants#EXAMPLE_MOTOR_ID}). Stator limit 120 A, supply limit 40 A,
- * counter-clockwise positive, brake mode.
- */
 public class ExampleIOTalonFX implements ExampleIO {
     private final TalonFX exampleMotor = new TalonFX(ExampleSubsystemConstants.EXAMPLE_MOTOR_ID);
 
@@ -20,7 +15,6 @@ public class ExampleIOTalonFX implements ExampleIO {
     private final StatusSignal<Current> exampleMotorSupplyCurrentAmps = exampleMotor.getSupplyCurrent();
     private final StatusSignal<Temperature> exampleMotorTempCelsius = exampleMotor.getDeviceTemp();
 
-    /** Creates the TalonFX and applies its configuration. */
     public ExampleIOTalonFX() {
         TalonFXConfiguration exampleMotorTalonFXConfig = new TalonFXConfiguration();
         exampleMotorTalonFXConfig.CurrentLimits.StatorCurrentLimitEnable = true;
@@ -32,7 +26,6 @@ public class ExampleIOTalonFX implements ExampleIO {
         exampleMotor.getConfigurator().apply(exampleMotorTalonFXConfig);
     }
 
-    /** {@inheritDoc} */
     @Override
     public void updateInputs(ExampleInputs inputs) {
         inputs.exampleMotorConnected = exampleMotor.isConnected();
@@ -41,7 +34,6 @@ public class ExampleIOTalonFX implements ExampleIO {
         inputs.exampleMotorTempCelsius = exampleMotorTempCelsius.getValueAsDouble();
     }
 
-    /** {@inheritDoc} */
     @Override
     public void setExampleMotorVoltage(double voltage) {
         exampleMotor.setVoltage(voltage);

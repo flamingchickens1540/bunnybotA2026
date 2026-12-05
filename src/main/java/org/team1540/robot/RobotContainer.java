@@ -19,7 +19,7 @@ public class RobotContainer {
     Intake intake;
     Wrist wrist;
     Trigger x;
-    /** The container for the robot. Contains subsystems, IO devices, and commands. */
+
     public RobotContainer() {
         arm = Arm.createReal();
         elevator = new Elevator();
@@ -32,16 +32,6 @@ public class RobotContainer {
     }
 
     private void configureButtonBindings() {
-
-        //        driverControls.zeroArm.onTrue(arm.zeroMotorPosition(Rotation2d.kZero));
-        //        driverControls.moveArmDown.whileTrue(arm.commandMoveRelative(Rotation2d.fromDegrees(30)));
-        //        driverControls.moveArmUp.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(-90)));
-        //        driverControls.resetGoal.onTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(0)));
-        //
-
-        //        driverControls.zeroArm.onTrue(arm.zeroMotorPosition(Rotation2d.kZero)
-        //                .alongWith(arm.commandMoveToPosition(Rotation2d.fromDegrees(0))));
-
         driverControls.zeroArm.onTrue(arm.performZeroingSequence());
 
         driverControls.intakeTipped.onTrue(superstructure.setGoal(Superstructure.SuperstructureState.INTAKE_TIPPED));
@@ -55,11 +45,6 @@ public class RobotContainer {
 
     private void configureAutoRoutines() {}
 
-    /**
-     * Use this to pass the autonomous command to the main {@link Robot} class.
-     *
-     * @return the command to run in autonomous
-     */
     public Command getAutonomousCommand() {
         return Commands.none();
     }

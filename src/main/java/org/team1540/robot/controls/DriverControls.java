@@ -10,11 +10,11 @@ public class DriverControls {
 
     public final GenericHID hid;
 
-    public final DoubleSupplier driveX; // Drive forward/back
-    public final DoubleSupplier driveY; // Drive left/right
-    public final DoubleSupplier driveRotation; // Drive rotation
+    public final DoubleSupplier driveX;
+    public final DoubleSupplier driveY;
+    public final DoubleSupplier driveRotation;
 
-    public final Trigger zeroDriveOrientation; // Zero field orientation controls
+    public final Trigger zeroDriveOrientation;
 
     public final Trigger zeroArm;
 
