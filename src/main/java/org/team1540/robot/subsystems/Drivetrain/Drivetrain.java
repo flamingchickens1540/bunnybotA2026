@@ -276,7 +276,7 @@ public class Drivetrain extends SubsystemBase {
     public void setBrakeMode(boolean enabled) {
         for (Module module : modules) module.setBrakeMode(enabled);
     }
-
+    // omega percent is how much its turning
     public Command percentDriveCommand(Supplier<Translation2d> translationPercent, DoubleSupplier omegaPercent) {
         return percentDriveCommand(translationPercent, omegaPercent, () -> true);
     }
