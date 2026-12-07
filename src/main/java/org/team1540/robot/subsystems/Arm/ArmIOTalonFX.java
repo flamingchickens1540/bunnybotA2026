@@ -55,7 +55,7 @@ class ArmIOTalonFX implements ArmIO {
         armTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
         armTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = ArmConstants.ARM_MIN_ANGLE.getRotations();
 
-        armTalonFXconfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+        armTalonFXconfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
         armTalonFXconfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 
         MotionMagicConfigs motionMagicConfigs = armTalonFXconfig.MotionMagic;

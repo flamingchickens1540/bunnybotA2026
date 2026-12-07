@@ -120,13 +120,23 @@ public class Arm extends SubsystemBase {
     }
 
     public Command performZeroingSequence() {
-        return Commands.run(() -> {
-                    io.setArmVoltage(-8);
-                })
-                .until(() -> Commands.waitSeconds(0.5).isFinished())
+        return Commands.runOnce(
+                        () -> {
+                            // Soft limits would stop the arm before the hard stop if the encoder is off
+                            io.setSoftwareLimits(false);
+                            io.setArmVoltage(3); // TalonFX keeps applying this until told otherwise
+                        },
+                        this)
+                // Skip the startup current spike, then wait for the stall against the hard stop
+                .andThen(Commands.waitSeconds(0.3))
                 .andThen(Commands.waitUntil(() -> Math.abs(inputs.armStatorCurrentAmps) > 40))
-                .andThen((zeroMotorPosition(Rotation2d.kZero)))
-                .andThen(() -> io.setArmVoltage(0));
+                .andThen(zeroMotorPosition(Rotation2d.fromDegrees(ArmConstants.ZERO_TO_CALCULATED_ZERO.getDegrees())))
+                .andThen(Commands.runOnce(() -> setpoint = Rotation2d.kZero))
+                // Runs even if the command is interrupted, so the arm never stays pushing at -3 V
+                .finallyDo(() -> {
+                    io.setArmVoltage(0);
+                    io.setSoftwareLimits(true);
+                });
     }
 
     public static Arm createReal() {

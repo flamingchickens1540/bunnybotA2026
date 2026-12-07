@@ -18,11 +18,19 @@ import org.team1540.robot.subsystems.Intake.Intake;
 import org.team1540.robot.subsystems.Wrist.Wrist;
 
 public class Superstructure extends SubsystemBase {
-    public enum SuperstructureState {}
+    public enum SuperstructureState {
+        INTAKE_TIPPED(new Translation2d(18.897, 6.5));
+
+        private final Translation2d translation;
+
+        SuperstructureState(Translation2d translation2d) {
+            this.translation = translation2d;
+        }
+    }
 
     public SuperstructureState state;
 
-    private Alert IK_OUT_RANGE = new Alert("IK Positon out of range", Alert.AlertType.kError).set(true);
+    private Alert IK_OUT_RANGE = new Alert("IK Positon out of range", Alert.AlertType.kError);
     private Elevator elevator;
     private Arm arm;
     private Wrist wrist;
@@ -42,12 +50,19 @@ public class Superstructure extends SubsystemBase {
         return state;
     }
 
+    public Command doThing(SuperstructureState thingy) {
+        return Commands.defer(
+                () -> {
+                    return Commands.sequence(goTo(thingy.translation), intake.intakeCommand());
+                },
+                Set.of(elevator, arm, wrist));
+    }
+
     // 10 up
     // 19.5 forwards to wrist
     // 9.5 forwards to arm
 
     // 17 forwards
-
     // SOH
     // CAH
     // TOA
