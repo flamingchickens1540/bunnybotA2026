@@ -5,6 +5,7 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.FieldConstants;
+import org.team1540.robot.RobotState;
 import org.team1540.robot.util.LoggedTracer;
 
 import java.util.ArrayList;
@@ -36,18 +37,19 @@ public class Vision extends SubsystemBase {
 
     @Override
     public void periodic() {
+
+        RobotState robotState = RobotState.getInstance();
         LoggedTracer.reset();
         lastSeenTagPoses.clear();
         lastRejectedPoses.clear();
         lastAcceptedPoses.clear();
         for (int i = 0; i < cameraIOs.length; i++) {
 
-            //TODO: Drivetrain stuff
             VisionIOInputsAutoLogged input = cameraInputs[i];
             cameraIOs[i].updateInputs(cameraInputs[i]);
             Logger.processInputs("Vision/"+cameraIOs[i].name, cameraInputs[i]);
             for (VisionIO.PoseObservation obs : input.poseObs) {
-                if (true) {
+                if (robotState.addVisionMeasurement(obs)) {
                     lastAcceptedPoses.add(obs.poseMeters());
                 } else {
                     lastRejectedPoses.add(obs.poseMeters());
@@ -55,7 +57,7 @@ public class Vision extends SubsystemBase {
             }
 
             for (VisionIO.SingleTagObservation obs : input.singleTagObs) {
-//                addSingleTagObservation
+                robotState.addSingleTagMeasurement(obs);
             }
             lastSeenTagPoses.addAll(Arrays.stream(input.seenTags)
                     .mapToObj(tagID ->
