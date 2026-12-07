@@ -12,25 +12,34 @@ import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.*;
 
 public class IntakeIOTalonFX implements IntakeIO {
-    private static int getMotorID() {
-        if (motorID < 0) throw new IllegalStateException("Confirm CAN ID of intake motor");
-        else return motorID;
-    }
+
     // reference to intake motor controller
-    private final TalonFX motor = new TalonFX(getMotorID());
+    private final TalonFX motor;
 
     // declaring signal fields to read info from motor
-    private final StatusSignal<AngularVelocity> velocity = motor.getVelocity();
-    private final StatusSignal<Voltage> appliedVoltage = motor.getMotorVoltage();
-    private final StatusSignal<Current> supplyCurrent = motor.getSupplyCurrent();
-    private final StatusSignal<Current> statorCurrent = motor.getStatorCurrent();
-    private final StatusSignal<Temperature> temperature = motor.getDeviceTemp();
+    private final StatusSignal<AngularVelocity> velocity;
+    private final StatusSignal<Voltage> appliedVoltage;
+    private final StatusSignal<Current> supplyCurrent;
+    private final StatusSignal<Current> statorCurrent;
+    private final StatusSignal<Temperature> temperature;
 
     // requires 0.5 secs of successful communication b4 reporting motor to be connected
     private final Debouncer motorConnectedDebounce = new Debouncer(0.5);
 
     // no-arg constructor
     public IntakeIOTalonFX() {
+        if (motorID < 0)
+            throw new IllegalStateException(
+                    "Confirm CAN ID of intake motor, as IDs cannot be negative." + "Verify with Phoenix tuner.");
+        else motor = new TalonFX(motorID);
+
+        // initializing signal fields
+        velocity = motor.getVelocity();
+        appliedVoltage = motor.getMotorVoltage();
+        supplyCurrent = motor.getSupplyCurrent();
+        statorCurrent = motor.getStatorCurrent();
+        temperature = motor.getDeviceTemp();
+
         // create motor config
         TalonFXConfiguration config = new TalonFXConfiguration();
 
