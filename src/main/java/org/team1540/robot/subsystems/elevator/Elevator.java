@@ -15,9 +15,9 @@ public class Elevator extends SubsystemBase {
     private final ElevatorIO IO;
     private final ElevatorIOInputsAutoLogged ioInputs = new ElevatorIOInputsAutoLogged();
 
-    enum ElevatorState {
-        STOW(0),
-        SCORING(MAX_HEIGHT_METERS),
+    public enum ElevatorState {
+        STOW(-0.213379),
+        SCORING(-3.46),
         PICKUP(pickUpHeightMeters); // in meters
         public final double position;
 

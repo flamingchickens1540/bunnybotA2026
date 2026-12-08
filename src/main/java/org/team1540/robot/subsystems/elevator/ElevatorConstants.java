@@ -12,7 +12,7 @@ public class ElevatorConstants {
     public static double pickUpHeightMeters;
 
     public static double positionMeters; // in meters
-    public static double kp; // proportional
+    public static double kp = 40; // proportional
     public static double kd; // integral
     public static double ki; // derivative
     public static double kg; // gravity

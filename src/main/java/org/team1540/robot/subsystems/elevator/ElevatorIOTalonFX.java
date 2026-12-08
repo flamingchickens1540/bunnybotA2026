@@ -28,11 +28,13 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     private final StatusSignal<AngularVelocity> followerVelocity = leftMotorFollower.getVelocity();
     private final StatusSignal<Voltage> followerVolts = leftMotorFollower.getMotorVoltage();
 
-    private final Follower follower = new Follower(ElevatorConstants.RIGHT_MOTOR_LEADER_CANID, MotorAlignmentValue.Opposed);
+    private final Follower follower =
+            new Follower(ElevatorConstants.RIGHT_MOTOR_LEADER_CANID, MotorAlignmentValue.Opposed);
     private final MotionMagicVoltage positionControl = new MotionMagicVoltage(0);
     private final Debouncer leaderDebouncer = new Debouncer(0.5);
     private final Debouncer followerDebouncer = new Debouncer(0.5);
     TalonFXConfiguration configs;
+
     public ElevatorIOTalonFX() {
         configs = new TalonFXConfiguration();
         positionControl.withEnableFOC(true);
@@ -56,19 +58,16 @@ public class ElevatorIOTalonFX implements ElevatorIO {
         leftMotorFollower.optimizeBusUtilization();
         rightMotorLeader.optimizeBusUtilization();
         leftMotorFollower.setControl(follower);
-
-
     }
 
     @Override
     public void updateInputs(ElevatorIOInputs inputs) {
 
-
         inputs.leftConnected = BaseStatusSignal.refreshAll(
                         followerTempCelsius, followerCurrent, followerStatorCurrent, followerVelocity)
                 .isOK();
         inputs.rightConnected = BaseStatusSignal.refreshAll(
-                        leaderTempCelsius, leaderCurrent, leaderStatorCurrent, leaderVelocity)
+                        leaderTempCelsius, leaderCurrent, leaderStatorCurrent, leaderVelocity, leaderPosition)
                 .isOK();
         inputs.leftConnected = leaderDebouncer.calculate(inputs.leftConnected);
         inputs.rightConnected = followerDebouncer.calculate(inputs.rightConnected);
@@ -89,7 +88,6 @@ public class ElevatorIOTalonFX implements ElevatorIO {
         inputs.rightAppliedVolts = leaderVolts.getValueAsDouble();
 
         inputs.rightPositionMeters = leaderPosition.getValueAsDouble();
-
     }
 
     @Override
@@ -109,27 +107,29 @@ public class ElevatorIOTalonFX implements ElevatorIO {
         rightMotorLeader.setVoltage(volts);
         leftMotorFollower.setControl(follower);
     }
+
     @Override
-    public void setBrakeMode(boolean brakeMode){//
-        if (brakeMode){
+    public void setBrakeMode(boolean brakeMode) { //
+        if (brakeMode) {
             configs.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-        }
-        else{
+        } else {
             configs.MotorOutput.NeutralMode = NeutralModeValue.Coast;
         }
         rightMotorLeader.getConfigurator().apply(configs);
         leftMotorFollower.getConfigurator().apply(configs);
     }
+
     @Override
-    public void configPID(double kP, double kI, double kD){
+    public void configPID(double kP, double kI, double kD) {
         configs.Slot0.kP = kP;
         configs.Slot0.kI = kI;
         configs.Slot0.kD = kD;
         rightMotorLeader.getConfigurator().apply(configs);
         leftMotorFollower.getConfigurator().apply(configs);
     }
+
     @Override
-    public void configFF(double kG, double kV, double kS, double kA){
+    public void configFF(double kG, double kV, double kS, double kA) {
         configs.Slot0.kG = kG;
         configs.Slot0.kV = kV;
         configs.Slot0.kS = kS; // static friction
@@ -137,6 +137,4 @@ public class ElevatorIOTalonFX implements ElevatorIO {
         rightMotorLeader.getConfigurator().apply(configs);
         leftMotorFollower.getConfigurator().apply(configs);
     }
-
-
 }
