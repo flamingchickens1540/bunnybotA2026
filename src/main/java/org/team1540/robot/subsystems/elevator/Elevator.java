@@ -17,7 +17,7 @@ public class Elevator extends SubsystemBase {
 
     enum ElevatorState {
         STOW(0),
-        SCORING(maxHeightMeters),
+        SCORING(MAX_HEIGHT_METERS),
         PICKUP(pickUpHeightMeters); // in meters
         public final double position;
 
@@ -31,7 +31,7 @@ public class Elevator extends SubsystemBase {
     }
 
     public void setPosition(double positionMeters) {
-        positionMeters = MathUtil.clamp(positionMeters, minHeightMeters, maxHeightMeters);
+        positionMeters = MathUtil.clamp(positionMeters, MIN_HEIGHT_METERS, MAX_HEIGHT_METERS);
         setpoint = positionMeters;
     }
 
@@ -52,9 +52,9 @@ public class Elevator extends SubsystemBase {
                 this);
     }
 
-    public Command zero() {
+    public Command resetPosition(double height) {
         return Commands.runOnce(() -> {
-            IO.zero();
+            IO.resetPosition(height);
         });
     }
 
@@ -63,7 +63,7 @@ public class Elevator extends SubsystemBase {
                     IO.moveTo(elevatorState.position);
                     setPosition(elevatorState.position);
                 })
-                .until(() -> isAtSetpoint(positionToleranceMeters));
+                .until(() -> isAtSetpoint(POSITION_TOLERANCE_METERS));
     }
 
     @Override

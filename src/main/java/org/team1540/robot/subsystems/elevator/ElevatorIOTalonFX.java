@@ -8,31 +8,36 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Temperature;
+import edu.wpi.first.math.filter.Debouncer;
+import edu.wpi.first.units.measure.*;
 
 public class ElevatorIOTalonFX implements ElevatorIO {
-    private final TalonFX rightMotor = new TalonFX(ElevatorConstants.rightMotorCANID);
-    private final TalonFX leftMotor = new TalonFX(ElevatorConstants.leftMotorCANID);
+    private final TalonFX rightMotorLeader = new TalonFX(ElevatorConstants.RIGHT_MOTOR_LEADER_CANID);
+    private final TalonFX leftMotorFollower = new TalonFX(ElevatorConstants.LEFT_MOTOR_FOLLOWER_CANID);
 
-    private final StatusSignal<Temperature> temperatureRight = rightMotor.getDeviceTemp();
-    private final StatusSignal<Current> currentRight = rightMotor.getSupplyCurrent();
-    private final StatusSignal<Current> currentStatorRight = rightMotor.getStatorCurrent();
-    private final StatusSignal<AngularVelocity> rightMotorVelocity = rightMotor.getVelocity();
+    private final StatusSignal<Temperature> leaderTempCelsius = rightMotorLeader.getDeviceTemp();
+    private final StatusSignal<Current> leaderCurrent = rightMotorLeader.getSupplyCurrent();
+    private final StatusSignal<Current> leaderStatorCurrent = rightMotorLeader.getStatorCurrent();
+    private final StatusSignal<AngularVelocity> leaderVelocity = rightMotorLeader.getVelocity();
+    private final StatusSignal<Voltage> leaderVolts = rightMotorLeader.getMotorVoltage();
+    private final StatusSignal<Angle> leaderPosition = rightMotorLeader.getPosition();
 
-    private final StatusSignal<Temperature> temperatureLeft = leftMotor.getDeviceTemp();
-    private final StatusSignal<Current> currentLeft = leftMotor.getSupplyCurrent();
-    private final StatusSignal<Current> currentStatorLeft = leftMotor.getStatorCurrent();
-    private final StatusSignal<AngularVelocity> leftMotorVelocity = leftMotor.getVelocity(); // returns rotations/second
-    private final Follower follower = new Follower(ElevatorConstants.rightMotorCANID, MotorAlignmentValue.Opposed);
+    private final StatusSignal<Temperature> followerTempCelsius = leftMotorFollower.getDeviceTemp();
+    private final StatusSignal<Current> followerCurrent = leftMotorFollower.getSupplyCurrent();
+    private final StatusSignal<Current> followerStatorCurrent = leftMotorFollower.getStatorCurrent();
+    private final StatusSignal<AngularVelocity> followerVelocity = leftMotorFollower.getVelocity();
+    private final StatusSignal<Voltage> followerVolts = leftMotorFollower.getMotorVoltage();
+
+    private final Follower follower = new Follower(ElevatorConstants.RIGHT_MOTOR_LEADER_CANID, MotorAlignmentValue.Opposed);
     private final MotionMagicVoltage positionControl = new MotionMagicVoltage(0);
-
+    private final Debouncer leaderDebouncer = new Debouncer(0.5);
+    private final Debouncer followerDebouncer = new Debouncer(0.5);
+    TalonFXConfiguration configs;
     public ElevatorIOTalonFX() {
-        leftMotor.setControl(follower);
-        TalonFXConfiguration configs = new TalonFXConfiguration();
+        configs = new TalonFXConfiguration();
+        positionControl.withEnableFOC(true);
         configs.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-        configs.Feedback.SensorToMechanismRatio = ElevatorConstants.gearRatio;
+        configs.Feedback.SensorToMechanismRatio = ElevatorConstants.GEAR_RATIO;
         configs.CurrentLimits.SupplyCurrentLimit = 67;
         configs.CurrentLimits.SupplyCurrentLimitEnable = true;
         configs.CurrentLimits.SupplyCurrentLowerLimit = 40;
@@ -44,48 +49,94 @@ public class ElevatorIOTalonFX implements ElevatorIO {
         configs.Slot0.kV = ElevatorConstants.kv;
         configs.Slot0.kS = ElevatorConstants.ks; // static friction
         configs.Slot0.kA = ElevatorConstants.ka;
-        configs.MotionMagic.MotionMagicCruiseVelocity = ElevatorConstants.cruiseConstant;
-        configs.MotionMagic.MotionMagicAcceleration = ElevatorConstants.magicAcceleration;
-        rightMotor.getConfigurator().apply(configs);
-        leftMotor.getConfigurator().apply(configs);
-        leftMotor.optimizeBusUtilization();
-        rightMotor.optimizeBusUtilization();
+        configs.MotionMagic.MotionMagicCruiseVelocity = ElevatorConstants.CRUISE_CONSTANT;
+        configs.MotionMagic.MotionMagicAcceleration = ElevatorConstants.MAGIC_ACCELERATION;
+        rightMotorLeader.getConfigurator().apply(configs);
+        leftMotorFollower.getConfigurator().apply(configs);
+        leftMotorFollower.optimizeBusUtilization();
+        rightMotorLeader.optimizeBusUtilization();
+        leftMotorFollower.setControl(follower);
+
+
     }
 
     @Override
     public void updateInputs(ElevatorIOInputs inputs) {
-        inputs.isConnectedLeft = BaseStatusSignal.refreshAll(
-                        temperatureLeft, currentLeft, currentStatorLeft, leftMotorVelocity)
+
+
+        inputs.leftConnected = BaseStatusSignal.refreshAll(
+                        followerTempCelsius, followerCurrent, followerStatorCurrent, followerVelocity)
                 .isOK();
-        inputs.isConnectedRight = BaseStatusSignal.refreshAll(
-                        temperatureRight, currentRight, currentStatorRight, rightMotorVelocity)
+        inputs.rightConnected = BaseStatusSignal.refreshAll(
+                        leaderTempCelsius, leaderCurrent, leaderStatorCurrent, leaderVelocity)
                 .isOK();
+        inputs.leftConnected = leaderDebouncer.calculate(inputs.leftConnected);
+        inputs.rightConnected = followerDebouncer.calculate(inputs.rightConnected);
 
-        inputs.leftStatorCurrentAmps = currentStatorLeft.getValueAsDouble();
-        inputs.rightStatorCurrentAmps = currentStatorRight.getValueAsDouble();
+        inputs.leftStatorCurrentAmps = followerStatorCurrent.getValueAsDouble();
+        inputs.rightStatorCurrentAmps = leaderStatorCurrent.getValueAsDouble();
 
-        inputs.motorTemperatureLeftCelsius = temperatureLeft.getValueAsDouble();
-        inputs.motorTemperatureRightCelsius = temperatureRight.getValueAsDouble();
+        inputs.leftTempCelsius = followerTempCelsius.getValueAsDouble();
+        inputs.rightTempCelsius = leaderTempCelsius.getValueAsDouble();
 
-        inputs.leftMotorVelocityMPS = leftMotorVelocity.getValueAsDouble();
-        inputs.rightMotorVelocityMPS = rightMotorVelocity.getValueAsDouble();
+        inputs.leftVelocityMPS = followerVelocity.getValueAsDouble();
+        inputs.rightVelocityMPS = leaderVelocity.getValueAsDouble();
+
+        inputs.leftSupplyCurrentAmps = followerCurrent.getValueAsDouble();
+        inputs.rightSupplyCurrentAmps = leaderCurrent.getValueAsDouble();
+
+        inputs.leftAppliedVolts = followerVolts.getValueAsDouble();
+        inputs.rightAppliedVolts = leaderVolts.getValueAsDouble();
+
+        inputs.rightPositionMeters = leaderPosition.getValueAsDouble();
+
     }
 
     @Override
     public void moveTo(double position) {
-        rightMotor.setControl(positionControl.withPosition(position));
-        leftMotor.setControl(follower);
+        rightMotorLeader.setControl(positionControl.withPosition(position));
+        leftMotorFollower.setControl(follower);
     }
 
     @Override
-    public void zero() {
-        rightMotor.setPosition(0);
-        leftMotor.setPosition(0);
+    public void resetPosition(double height) {
+        rightMotorLeader.setPosition(height);
+        leftMotorFollower.setPosition(height);
     }
 
     @Override
     public void setVoltage(double volts) {
-        rightMotor.setVoltage(volts);
-        leftMotor.setControl(follower);
+        rightMotorLeader.setVoltage(volts);
+        leftMotorFollower.setControl(follower);
     }
+    @Override
+    public void setBrakeMode(boolean brakeMode){//
+        if (brakeMode){
+            configs.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        }
+        else{
+            configs.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+        }
+        rightMotorLeader.getConfigurator().apply(configs);
+        leftMotorFollower.getConfigurator().apply(configs);
+    }
+    @Override
+    public void configPID(double kP, double kI, double kD){
+        configs.Slot0.kP = kP;
+        configs.Slot0.kI = kI;
+        configs.Slot0.kD = kD;
+        rightMotorLeader.getConfigurator().apply(configs);
+        leftMotorFollower.getConfigurator().apply(configs);
+    }
+    @Override
+    public void configFF(double kG, double kV, double kS, double kA){
+        configs.Slot0.kG = kG;
+        configs.Slot0.kV = kV;
+        configs.Slot0.kS = kS; // static friction
+        configs.Slot0.kA = kA;
+        rightMotorLeader.getConfigurator().apply(configs);
+        leftMotorFollower.getConfigurator().apply(configs);
+    }
+
+
 }
