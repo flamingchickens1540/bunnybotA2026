@@ -19,7 +19,7 @@ public class DriverControls {
     public final Trigger zeroArm;
 
     public final Trigger intakeTipped;
-    public final Trigger intakeInverse;
+    public final Trigger zeroIntake;
 
     public final Trigger moveArmDown;
 
@@ -39,8 +39,8 @@ public class DriverControls {
         moveArmUp = controller.povUp();
 
         zeroArm = controller.a();
+        zeroIntake = controller.x();
 
-        intakeTipped = controller.povLeft();
-        intakeInverse = controller.povRight();
+        intakeTipped = controller.leftTrigger();
     }
 }

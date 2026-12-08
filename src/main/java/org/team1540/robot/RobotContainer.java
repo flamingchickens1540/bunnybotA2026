@@ -23,7 +23,7 @@ public class RobotContainer {
     public RobotContainer() {
         arm = Arm.createReal();
         elevator = new Elevator();
-        wrist = new Wrist();
+        wrist = Wrist.createReal();
         intake = Intake.createReal();
         driverControls = new DriverControls(0);
         superstructure = new Superstructure(elevator, arm, wrist, intake);
@@ -33,14 +33,14 @@ public class RobotContainer {
 
     private void configureButtonBindings() {
         driverControls.zeroArm.onTrue(arm.performZeroingSequence());
-
+        driverControls.zeroIntake.onTrue(wrist.performZeroingSequence());
         //
         // driverControls.intakeTipped.onTrue(superstructure.setGoal(Superstructure.SuperstructureState.INTAKE_TIPPED));
         //
         //        driverControls.intakeInverse.onTrue(
         //                superstructure.setGoal(Superstructure.SuperstructureState.INTAKE_UPRIGHT_INVERTED));
 
-        driverControls.intakeTipped.onTrue(superstructure.doThing(Superstructure.SuperstructureState.INTAKE_TIPPED));
+        driverControls.intakeTipped.whileTrue(superstructure.doThing(Superstructure.SuperstructureState.INTAKE_TIPPED));
 
         driverControls.moveArmUp.whileTrue(arm.commandMoveRelative(Rotation2d.fromDegrees(5)));
         driverControls.moveArmDown.whileTrue(arm.commandMoveRelative(Rotation2d.fromDegrees(-5)));

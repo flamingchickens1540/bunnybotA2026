@@ -7,6 +7,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 public class Elevator extends SubsystemBase {
 
     public Command goToSetpoint(double height) {
-        return Commands.print("Nada");
+        return Commands.waitSeconds(0.01);
     }
 }

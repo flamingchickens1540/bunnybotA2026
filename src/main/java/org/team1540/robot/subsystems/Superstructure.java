@@ -1,7 +1,5 @@
 package org.team1540.robot.subsystems;
 
-import static org.team1540.robot.subsystems.Superstructure.SuperstructureState.*;
-
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -19,12 +17,14 @@ import org.team1540.robot.subsystems.Wrist.Wrist;
 
 public class Superstructure extends SubsystemBase {
     public enum SuperstructureState {
-        INTAKE_TIPPED(new Translation2d(18.897, 6.5));
+        INTAKE_TIPPED(new Translation2d(18.897, 6.5), Rotation2d.fromDegrees(70));
 
         private final Translation2d translation;
+        private final Rotation2d writRotation;
 
-        SuperstructureState(Translation2d translation2d) {
+        SuperstructureState(Translation2d translation2d, Rotation2d writRotation) {
             this.translation = translation2d;
+            this.writRotation = writRotation;
         }
     }
 
@@ -52,10 +52,8 @@ public class Superstructure extends SubsystemBase {
 
     public Command doThing(SuperstructureState thingy) {
         return Commands.defer(
-                () -> {
-                    return Commands.sequence(goTo(thingy.translation), intake.intakeCommand());
-                },
-                Set.of(elevator, arm, wrist));
+                () -> Commands.sequence(goTo(thingy.translation, thingy.writRotation), intake.intakeCommand()),
+                Set.of(elevator, arm, wrist, intake));
     }
 
     // 10 up
@@ -66,7 +64,7 @@ public class Superstructure extends SubsystemBase {
     // SOH
     // CAH
     // TOA
-    public Command goTo(Translation2d posTo) {
+    public Command goTo(Translation2d posTo, Rotation2d wristPos) {
         return Commands.defer(
                 () -> {
                     // we know hypot = 10
@@ -94,7 +92,9 @@ public class Superstructure extends SubsystemBase {
 
                     return Commands.parallel(
                             elevator.goToSetpoint(Units.inchesToMeters(elevatorHeight)),
-                            arm.commandMoveToPosition(armAngle));
+                            arm.commandMoveToPosition(armAngle),
+                            wrist.commandMoveToPosition(Rotation2d.kZero));
+                    // Rotation2d.fromDegrees((90 + armAngle.getDegrees() - wristPos.getDegrees()))));
                 },
                 Set.of(elevator, arm, wrist));
     }
