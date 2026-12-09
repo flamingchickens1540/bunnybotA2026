@@ -3,7 +3,6 @@ package org.team1540.robot.subsystems;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -11,9 +10,9 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.Set;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.team1540.robot.subsystems.Arm.Arm;
-import org.team1540.robot.subsystems.Elevator.Elevator;
 import org.team1540.robot.subsystems.Intake.Intake;
 import org.team1540.robot.subsystems.Wrist.Wrist;
+import org.team1540.robot.subsystems.elevator.Elevator;
 
 public class Superstructure extends SubsystemBase {
     public enum SuperstructureState {
@@ -91,9 +90,8 @@ public class Superstructure extends SubsystemBase {
                     double elevatorHeight = posTo.getY() - amrHeightDelta - 10;
 
                     return Commands.parallel(
-                            elevator.goToSetpoint(Units.inchesToMeters(elevatorHeight)),
-                            arm.commandMoveToPosition(armAngle),
-                            wrist.commandMoveToPosition(Rotation2d.kZero));
+                            // elevator.goToSetpoint(Units.inchesToMeters(elevatorHeight)),
+                            arm.commandMoveToPosition(armAngle), wrist.commandMoveToPosition(Rotation2d.kZero));
                     // Rotation2d.fromDegrees((90 + armAngle.getDegrees() - wristPos.getDegrees()))));
                 },
                 Set.of(elevator, arm, wrist));

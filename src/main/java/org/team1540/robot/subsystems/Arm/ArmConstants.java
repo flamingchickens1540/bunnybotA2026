@@ -21,8 +21,8 @@ public class ArmConstants {
     public static double ARM_SUPPLY_LOWER_TIME_S = 15;
     public static double ARM_GEAR_RATIO = ((double) 72 / 11) * ((double) 72 / 16) * ((double) 36 / 15);
 
-    public static double ARM_CRUISE_VELOCITY_RPS = 3;
-    public static double ARM_ACCELERATION_RPS2 = 5;
+    public static double ARM_CRUISE_VELOCITY_RPS = 1;
+    public static double ARM_ACCELERATION_RPS2 = 2;
 
     public static Rotation2d ARM_ERROR_TOLERANCE = Rotation2d.fromDegrees(3);
 }

@@ -21,6 +21,7 @@ public class DriverControls {
     public final Trigger intakeTipped;
     public final Trigger zeroIntake;
 
+    public final Trigger moveArmStraight;
     public final Trigger moveArmDown;
 
     public final Trigger moveArmUp;
@@ -37,6 +38,7 @@ public class DriverControls {
 
         moveArmDown = controller.povDown();
         moveArmUp = controller.povUp();
+        moveArmStraight = controller.povRight();
 
         zeroArm = controller.a();
         zeroIntake = controller.x();

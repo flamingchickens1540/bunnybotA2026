@@ -17,7 +17,7 @@ public class Wrist extends SubsystemBase {
 
     private final WristIO io;
     private final WristIOInputsAutoLogged inputs = new WristIOInputsAutoLogged();
-    private Rotation2d setpoint = new Rotation2d();
+    private Rotation2d setpoint = new Rotation2d(0);
 
     private final Alert wristDisconnectedAlert = new Alert("Wrist disconnected", Alert.AlertType.kError);
 
@@ -48,7 +48,7 @@ public class Wrist extends SubsystemBase {
 
         wristDisconnectedAlert.set(!inputs.wristConnected);
 
-        LoggedTracer.record("Wris");
+        LoggedTracer.record("Wrist");
     }
 
     public void holdPosition() {

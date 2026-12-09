@@ -3,13 +3,12 @@ package org.team1540.robot;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 import org.team1540.robot.controls.DriverControls;
 import org.team1540.robot.subsystems.Arm.Arm;
-import org.team1540.robot.subsystems.Elevator.Elevator;
 import org.team1540.robot.subsystems.Intake.Intake;
 import org.team1540.robot.subsystems.Superstructure;
 import org.team1540.robot.subsystems.Wrist.Wrist;
+import org.team1540.robot.subsystems.elevator.Elevator;
 
 public class RobotContainer {
     DriverControls driverControls;
@@ -18,11 +17,10 @@ public class RobotContainer {
     Elevator elevator;
     Intake intake;
     Wrist wrist;
-    Trigger x;
 
     public RobotContainer() {
         arm = Arm.createReal();
-        elevator = new Elevator();
+        elevator = Elevator.createReal();
         wrist = Wrist.createReal();
         intake = Intake.createReal();
         driverControls = new DriverControls(0);
@@ -42,8 +40,9 @@ public class RobotContainer {
 
         driverControls.intakeTipped.whileTrue(superstructure.doThing(Superstructure.SuperstructureState.INTAKE_TIPPED));
 
-        driverControls.moveArmUp.whileTrue(arm.commandMoveRelative(Rotation2d.fromDegrees(5)));
-        driverControls.moveArmDown.whileTrue(arm.commandMoveRelative(Rotation2d.fromDegrees(-5)));
+        driverControls.moveArmStraight.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(0)));
+        driverControls.moveArmUp.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(90)));
+        driverControls.moveArmDown.whileTrue(wrist.commandMoveToPosition(Rotation2d.fromDegrees(0)));
     }
 
     private void configureAutoRoutines() {}

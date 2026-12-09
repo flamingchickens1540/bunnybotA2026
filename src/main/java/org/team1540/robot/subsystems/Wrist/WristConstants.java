@@ -9,12 +9,12 @@ public class WristConstants {
 
     public static Rotation2d ZERO_TO_CALCULATED_ZERO = Rotation2d.fromDegrees(-117.4);
 
-    public static double WRIST_KP = 10;
+    public static double WRIST_KP = 30;
     public static double WRIST_KI = 0;
-    public static double WRIST_KD = 2;
-    public static double WRIST_KS = 0.2;
+    public static double WRIST_KD = 0.5;
+    public static double WRIST_KS = 0.25;
     public static double WRIST_KV = 2.5;
-    public static double WRIST_KG = 0.5;
+    public static double WRIST_KG = 0.25;
 
     public static double WRIST_SUPPLY_LIMIT_AMPS = 65;
     public static double WRIST_SUPPLY_LOWER_LIMIT_AMPS = 0.1;
