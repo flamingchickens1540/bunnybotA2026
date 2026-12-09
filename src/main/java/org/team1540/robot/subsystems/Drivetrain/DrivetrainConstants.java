@@ -20,6 +20,9 @@ public class DrivetrainConstants {
                     Math.hypot(TunerConstants.BackRight.LocationX, TunerConstants.BackRight.LocationY)));
 
     public static final double MAX_LINEAR_SPEED_MPS = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
+    //public static final double MAX_LINEAR_ACCEL_MPS = ;
+    //public static final double MAX_ANGULAR_ACCEL_RAD_PER_SEC = 30; // was 40
+
     public static final double MAX_ANGULAR_SPEED_RAD_PER_SEC = MAX_LINEAR_SPEED_MPS / DRIVEBASE_RADIUS;
     public static final double MAX_STEER_SPEED_RAD_PER_SEC =
             DCMotor.getFalcon500Foc(1).withReduction(TunerConstants.FrontLeft.SteerMotorGearRatio).freeSpeedRadPerSec;

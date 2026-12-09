@@ -3,6 +3,7 @@ package org.team1540.robot.util;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.interpolation.TimeInterpolatableBuffer;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
@@ -10,7 +11,10 @@ import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
+import org.team1540.robot.commands.AutoAlignCommands;
 import org.team1540.robot.subsystems.Drivetrain.DrivetrainConstants;
+
+import java.util.Optional;
 
 public class RobotState {
     private static RobotState instance = null;
@@ -47,6 +51,20 @@ public class RobotState {
         poseEstimator.updateWithTime(timestamp, gyroAngle, modulePositions);
         poseBuffer.addSample(timestamp, poseEstimator.getEstimatedPosition());
         field.setRobotPose(getEstimatedPose());
+    }
+
+    public Pose2d getPoseWhileAligning(AutoAlignCommands.ScoringTagLocation tagLocation){
+        /*
+        finish this
+
+        Optional<Pose2d> poseFromAprilTag = getSingleTagPose(tagLocation.tagID);
+
+        if (poseFromAprilTag==null) return getEstimatedPose();
+
+        double vision
+
+        */
+        return new Pose2d(Translation2d.kZero,Rotation2d.kZero);
     }
 
     @AutoLogOutput(key = "Odometry/EstimatedPose")

@@ -4,6 +4,8 @@ import static org.team1540.robot.subsystems.Drivetrain.DrivetrainConstants.*;
 
 import choreo.trajectory.SwerveSample;
 import edu.wpi.first.math.controller.ProfiledPIDController;
+import edu.wpi.first.math.filter.Debouncer;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Twist2d;
@@ -29,10 +31,12 @@ import org.team1540.robot.Constants;
 import org.team1540.robot.generated.TunerConstants;
 // import org.team1540.robot.util.AllianceFlipUtil;
 import org.team1540.robot.util.*;
+import org.team1540.robot.util.swerve.AutoAlignController;
 import org.team1540.robot.util.swerve.TrajectoryController;
 // import org.team1540.robot.util.hid.EnvisionController; //TODO: I think this is useful but what is rumble?
 
 public class Drivetrain extends SubsystemBase {
+    private boolean isAutoAligning = false;
     private static boolean hasInstance = false;
     static final Lock odometryLock = new ReentrantLock();
 
@@ -347,5 +351,56 @@ public class Drivetrain extends SubsystemBase {
             DriverStation.reportWarning("Using dummy drivetrain on real robot", false);
         return new Drivetrain(
                 new GyroIO() {}, new ModuleIO() {}, new ModuleIO() {}, new ModuleIO() {}, new ModuleIO() {});
+    }
+
+    //values need to be changed
+    private static final LoggedTunableNumber autoAlignLinearSpeedFactor =
+            new LoggedTunableNumber("AutoAlign/LinearSpeedFactor", 0.6);
+    private static final LoggedTunableNumber autoAlignLinearAccelFactor =
+            new LoggedTunableNumber("AutoAlign/LinearAccelFactor", 0.4);
+    private static final LoggedTunableNumber autoAlignRotationSpeedFactor =
+            new LoggedTunableNumber("AutoAlign/RotationSpeedFactor", 0.5);
+    private static final LoggedTunableNumber autoAlignRotationAccelFactor =
+            new LoggedTunableNumber("AutoAlign/RotationAccelFactor", 0.5);
+
+    private final AutoAlignController autoAlignController = new AutoAlignController(
+            translationKP.get(),
+            translationKI.get(),
+            translationKD.get(),
+            headingKP.get(),
+            headingKI.get(),
+            headingKD.get(),
+            MAX_LINEAR_SPEED_MPS * autoAlignLinearSpeedFactor.get(),
+            MAX_LINEAR_ACCEL_MPS * autoAlignLinearAccelFactor.get(),
+            MAX_ANGULAR_SPEED_RAD_PER_SEC * autoAlignRotationSpeedFactor.get(),
+            MAX_ANGULAR_ACCEL_RAD_PER_SEC * autoAlignRotationAccelFactor.get());
+
+    private final Debouncer atAutoAlignGoalDebounce = new Debouncer(0.1, Debouncer.DebounceType.kRising);
+
+
+
+    //tolerence set to 0.03 m and 1.0 degrees, can change
+
+    @AutoLogOutput(key = "AutoAlign/AtGoal")
+    public boolean atAutoAlignGoal() {
+        return atAutoAlignGoalDebounce.calculate(autoAlignController.atGoal(0.03, Rotation2d.fromDegrees(1.0)));
+    }
+
+    public Command driveToPoseCommand(
+            Supplier<Pose2d> goalPose, Supplier<Pose2d> poseEstimateSource) {
+        return Commands.startRun(
+                        () -> {
+                          autoAlignController.setGoal(goalPose);
+                            isAutoAligning = true;
+                        },
+                        () -> runVelocity(autoAlignController.calculate(
+                                        poseEstimateSource.get(),
+                                        RobotState.getInstance().getRobotVelocity())),
+                        this)
+                .until(()->atAutoAlignGoal())
+                .finallyDo(() -> {
+                    isAutoAligning = false;
+                    stop();
+                });
     }
 }
