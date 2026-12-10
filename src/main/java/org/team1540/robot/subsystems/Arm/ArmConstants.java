@@ -3,11 +3,11 @@ package org.team1540.robot.subsystems.Arm;
 import edu.wpi.first.math.geometry.Rotation2d;
 
 public class ArmConstants {
-    public static Rotation2d ARM_MIN_ANGLE = Rotation2d.fromDegrees(-90);
+    public static Rotation2d ARM_MIN_ANGLE = Rotation2d.fromDegrees(-45);
     public static Rotation2d ARM_MAX_ANGLE = Rotation2d.fromDegrees(115);
     public static int ARM_MOTOR_ID = 32;
 
-    public static Rotation2d ZERO_TO_CALCULATED_ZERO = Rotation2d.fromDegrees(119);
+    public static Rotation2d ZERO_ACTUAL_VALUE = Rotation2d.fromDegrees(119);
 
     public static double ARM_KP = 100;
     public static double ARM_KI = 5;

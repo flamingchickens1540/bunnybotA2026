@@ -130,7 +130,7 @@ public class Arm extends SubsystemBase {
                 // Skip the startup current spike, then wait for the stall against the hard stop
                 .andThen(Commands.waitSeconds(0.3))
                 .andThen(Commands.waitUntil(() -> Math.abs(inputs.armStatorCurrentAmps) > 40))
-                .andThen(zeroMotorPosition(Rotation2d.fromDegrees(ArmConstants.ZERO_TO_CALCULATED_ZERO.getDegrees())))
+                .andThen(zeroMotorPosition(Rotation2d.fromDegrees(ArmConstants.ZERO_ACTUAL_VALUE.getDegrees())))
                 .andThen(Commands.runOnce(() -> setpoint = Rotation2d.kZero))
                 // Runs even if the command is interrupted, so the arm never stays pushing at -3 V
                 .finallyDo(() -> {

@@ -30,19 +30,21 @@ public class RobotContainer {
     }
 
     private void configureButtonBindings() {
-        driverControls.zeroArm.onTrue(arm.performZeroingSequence());
-        driverControls.zeroIntake.onTrue(wrist.performZeroingSequence());
+        driverControls.zero.onTrue(Commands.parallel(arm.performZeroingSequence(), wrist.performZeroingSequence()));
+
+        driverControls.intakeStraight.whileTrue(wrist.commandMoveToPosition(Rotation2d.fromDegrees(0)));
+        driverControls.intakeUp.whileTrue(wrist.commandMoveToPosition(Rotation2d.fromDegrees(90)));
+
+        driverControls.moveArmStraight.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(0)));
+        driverControls.moveArmUp.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(90)));
+
+        driverControls.intakeTipped.onTrue(superstructure.doThing(Superstructure.SuperstructureState.INTAKE_TIPPED));
         //
         // driverControls.intakeTipped.onTrue(superstructure.setGoal(Superstructure.SuperstructureState.INTAKE_TIPPED));
         //
         //        driverControls.intakeInverse.onTrue(
         //                superstructure.setGoal(Superstructure.SuperstructureState.INTAKE_UPRIGHT_INVERTED));
 
-        driverControls.intakeTipped.whileTrue(superstructure.doThing(Superstructure.SuperstructureState.INTAKE_TIPPED));
-
-        driverControls.moveArmStraight.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(0)));
-        driverControls.moveArmUp.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(90)));
-        driverControls.moveArmDown.whileTrue(wrist.commandMoveToPosition(Rotation2d.fromDegrees(0)));
     }
 
     private void configureAutoRoutines() {}

@@ -20,6 +20,7 @@ public class WristConstants {
     public static double WRIST_SUPPLY_LOWER_LIMIT_AMPS = 0.1;
     public static double WRIST_SUPPLY_LOWER_TIME_S = 15;
     public static double WRIST_GEAR_RATIO = ((double) 64 / 16) * ((double) 54 / 16) * ((double) 54 / 36);
+    public static double WRIST_GEAR_RATIO_TO_ARM = (double) 36 / 54;
     // 16 - 64
     // 16 - 54
     // 36 - 54

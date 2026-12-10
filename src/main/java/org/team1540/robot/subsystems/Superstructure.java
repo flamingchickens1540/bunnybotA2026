@@ -12,10 +12,11 @@ import org.littletonrobotics.junction.AutoLogOutput;
 import org.team1540.robot.subsystems.Arm.Arm;
 import org.team1540.robot.subsystems.Intake.Intake;
 import org.team1540.robot.subsystems.Wrist.Wrist;
+import org.team1540.robot.subsystems.Wrist.WristConstants;
 import org.team1540.robot.subsystems.elevator.Elevator;
 
 public class Superstructure extends SubsystemBase {
-    public enum SuperstructureState {
+    public enum SuperstructureState { // 18.897
         INTAKE_TIPPED(new Translation2d(18.897, 6.5), Rotation2d.fromDegrees(70));
 
         private final Translation2d translation;
@@ -75,14 +76,20 @@ public class Superstructure extends SubsystemBase {
                     // arm calcs
                     double armExtensionDelta = 10 - (19.5 - posTo.getX());
 
-                    Rotation2d armAngle = Rotation2d.fromRadians(Math.acos(armExtensionDelta / 10));
+                    Rotation2d armAngle = Rotation2d.fromRadians(-Math.acos(armExtensionDelta / 10));
+                    // arm = -20
+                    // dif from 90 = -110
+                    // wrist = -73
+
+                    Rotation2d wristAngle = Rotation2d.fromDegrees(
+                            ((armAngle.getDegrees() - 90) * WristConstants.WRIST_GEAR_RATIO_TO_ARM));
 
                     double amrHeightDelta = Math.sin(armAngle.getRadians()) * 10;
 
-                    if (posTo.getY() < 10 + amrHeightDelta) {
-                        armAngle = Rotation2d.fromDegrees(-armAngle.getDegrees());
-                        amrHeightDelta *= -1;
-                    }
+                    //                    if (posTo.getY() < 10 + amrHeightDelta) {
+                    //                        armAngle = Rotation2d.fromDegrees(-armAngle.getDegrees());
+                    //                        amrHeightDelta *= -1;
+                    //                    }
 
                     // elevator height = 20 - 3 - 10
                     // elevator height = 7
@@ -91,7 +98,7 @@ public class Superstructure extends SubsystemBase {
 
                     return Commands.parallel(
                             // elevator.goToSetpoint(Units.inchesToMeters(elevatorHeight)),
-                            arm.commandMoveToPosition(armAngle), wrist.commandMoveToPosition(Rotation2d.kZero));
+                            arm.commandMoveToPosition(armAngle), wrist.commandMoveToPosition(wristAngle));
                     // Rotation2d.fromDegrees((90 + armAngle.getDegrees() - wristPos.getDegrees()))));
                 },
                 Set.of(elevator, arm, wrist));
