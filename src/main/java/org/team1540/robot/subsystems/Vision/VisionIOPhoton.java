@@ -29,11 +29,14 @@ public class VisionIOPhoton extends VisionIO {
 
     @Override
     public void updateInputs(VisionIOInputs inputs) {
+        //Resetting lists and things
         ArrayList<PoseObservation> poseObs = new ArrayList<>();
         ArrayList<SingleTagObservation> singleTagObs = new ArrayList<>();
         lastSeenTagIds.clear();
 
+        //Looping through all camera results and cataloguing info about pose and tags to inputs
         for (PhotonPipelineResult result : camera.getAllUnreadResults()) {
+
             Optional<EstimatedRobotPose> estimatedResult = poseEstimator.estimateCoprocMultiTagPose(result);
             if (estimatedResult.isPresent()) {
                 EstimatedRobotPose estimatedRobotPose = estimatedResult.get();
@@ -41,10 +44,12 @@ public class VisionIOPhoton extends VisionIO {
                 double totalDist = 0;
                 double totalAmbiguity = 0;
                 List<PhotonTrackedTarget> targets = estimatedRobotPose.targetsUsed;
+
                 for (PhotonTrackedTarget target : targets) {
                     totalDist += target.getBestCameraToTarget().getTranslation().getNorm();
                     totalAmbiguity += target.poseAmbiguity;
                 }
+
                 poseObs.add(new PoseObservation(
                         estimatedRobotPose.estimatedPose,
                         targets.size(),
@@ -63,6 +68,8 @@ public class VisionIOPhoton extends VisionIO {
                 lastSeenTagIds.add(target.getFiducialId());
             }
         }
+
+//        actually setting inputs
         inputs.singleTagObs = (SingleTagObservation[]) singleTagObs.toArray();
         inputs.poseObs = (PoseObservation[]) poseObs.toArray();
         inputs.seenTags = lastSeenTagIds.stream().mapToInt(Integer::intValue).toArray();
