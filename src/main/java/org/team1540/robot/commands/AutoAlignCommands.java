@@ -86,7 +86,7 @@ public class AutoAlignCommands {
     }
 
         private static final LoggedTunableNumber stationAvoidanceLookaheadDeg =
-                new LoggedTunableNumber("AutoAlign/StationAvoidanceLookaheadDeg", 20);
+                new LoggedTunableNumber("AutoAlign/StationAvoidanceLookaheadDeg", 10);
     public static final LoggedTunableNumber stationAvoidanceRadiusMeters = new LoggedTunableNumber(
             "AutoAlign/targetAvoidanceRadiusMetrs", APRILTAG_TO_CONE_CENTER_DISTANCE * Math.pow(2, 1 / 2) + DRIVEBASE_RADIUS + 0.5);
 
