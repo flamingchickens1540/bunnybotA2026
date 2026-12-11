@@ -3,15 +3,12 @@ package org.team1540.robot.commands;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import org.team1540.robot.FieldConstants;
 import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
 import org.team1540.robot.util.LoggedTunableNumber;
 import org.team1540.robot.util.RobotState;
 
-import java.lang.reflect.Array;
+
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.Set;
 
 import static org.team1540.robot.commands.AutoAlignCommands.scoringTagLocations;
@@ -40,9 +37,26 @@ public class AutoScoreCommands {
                                     .findFirst()
                                     .orElseThrow();
 
-                    return (AutoAlignCommands.alignToScorePose(closestTag,  drivetrain).score());
+                    return (AutoAlignCommands.alignToScorePose(closestTag,  drivetrain).andThen(commandWristToScore()));
                 },
                 Set.of());
 
+    }
+
+    public static Command alignAndIntake(Drivetrain drivetrain){
+        return Commands.defer(
+                ()-> {
+                    return AutoAlignCommands.alignToPickupPose(drivetrain).andThen(commandWristToPickup());
+                },
+                Set.of());
+    }
+
+
+    public static Command commandWristToPickup(){
+        return Commands.none();
+    }
+
+    public static Command commandWristToScore(){
+        return Commands.none();
     }
 }
