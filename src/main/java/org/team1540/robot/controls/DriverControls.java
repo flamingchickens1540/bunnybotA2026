@@ -24,6 +24,9 @@ public class DriverControls {
     public final Trigger zeroArm;
     public final Trigger zeroWrist;
 
+    public final Trigger moveElevUp;
+    public final Trigger moveElevDown;
+
     public DriverControls(int port) {
         CommandXboxController controller = new CommandXboxController(port);
         hid = controller.getHID();
@@ -41,5 +44,8 @@ public class DriverControls {
         zeroArm = controller.a();
         zeroWrist = controller.b();
         zeroAll = controller.y();
+
+        moveElevUp = controller.povUp();
+        moveElevDown = controller.povDown();
     }
 }

@@ -16,6 +16,7 @@ import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.*;
 
+/** Wrist IO using a single TalonFX with Motion Magic. */
 class WristIOTalonFX implements WristIO {
     private final TalonFX wristTalonFX = new TalonFX(WristConstants.WRIST_MOTOR_ID);
 
@@ -50,13 +51,6 @@ class WristIOTalonFX implements WristIO {
         wristTalonFXconfig.CurrentLimits.SupplyCurrentLimit = WristConstants.WRIST_SUPPLY_LIMIT_AMPS;
         wristTalonFXconfig.CurrentLimits.SupplyCurrentLowerLimit = WristConstants.WRIST_SUPPLY_LOWER_LIMIT_AMPS;
         wristTalonFXconfig.CurrentLimits.SupplyCurrentLowerTime = WristConstants.WRIST_SUPPLY_LOWER_TIME_S;
-
-        //        wristTalonFXconfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-        //        wristTalonFXconfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold =
-        //                WristConstants.WRIST_MAX_ANGLE.getRotations();
-        //        wristTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
-        //        wristTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold =
-        //                WristConstants.WRIST_MIN_ANGLE.getRotations();
 
         wristTalonFXconfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
         wristTalonFXconfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;

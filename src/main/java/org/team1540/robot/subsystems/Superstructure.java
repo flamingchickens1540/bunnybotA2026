@@ -1,7 +1,6 @@
 package org.team1540.robot.subsystems;
 
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
@@ -16,10 +15,18 @@ import org.team1540.robot.subsystems.Wrist.Wrist;
 import org.team1540.robot.subsystems.Wrist.WristConstants;
 import org.team1540.robot.subsystems.elevator.Elevator;
 
+/**
+ * Coordinates the elevator, arm, wrist, and intake. Uses inverse kinematics to turn a target
+ * end-effector position (inches) and wrist angle into setpoints for each mechanism.
+ */
 public class Superstructure extends SubsystemBase {
-    public enum SuperstructureState { // 18.897
+    /**
+     * Preset end-effector targets: position in inches (x forward, y up) and wrist angle.
+     */
+    public enum SuperstructureState {
         INTAKE_TIPPED(new Translation2d(18.5, 7.5), Rotation2d.fromDegrees(70)),
         DROP_NORMAL(new Translation2d(19.5, 40), Rotation2d.fromDegrees(0));
+
         private final Translation2d translation;
         private final Rotation2d writRotation;
 
@@ -32,12 +39,10 @@ public class Superstructure extends SubsystemBase {
     public SuperstructureState state;
 
     private Alert IK_OUT_RANGE = new Alert("IK Positon out of range", Alert.AlertType.kError);
-    private Elevator elevator;
-    private Arm arm;
-    private Wrist wrist;
-    private Intake intake;
-    private Transform2d position;
-    private Rotation2d rotation;
+    private final Elevator elevator;
+    private final Arm arm;
+    private final Wrist wrist;
+    private final Intake intake;
 
     public Superstructure(Elevator elevator, Arm arm, Wrist wrist, Intake intake) {
         this.elevator = elevator;
@@ -46,144 +51,68 @@ public class Superstructure extends SubsystemBase {
         this.intake = intake;
     }
 
+    /**
+     * @return the current superstructure state
+     */
     @AutoLogOutput
     public SuperstructureState getState() {
         return state;
     }
 
+    /**
+     * Moves to the given preset, then runs the intake.
+     *
+     * @param thingy the preset to move to
+     */
     public Command doThing(SuperstructureState thingy) {
         return Commands.defer(
                 () -> Commands.sequence(goTo(thingy.translation, thingy.writRotation), intake.intakeCommand()),
                 Set.of(elevator, arm, wrist, intake));
     }
 
-    // 10 up
-    // 19.5 forwards to wrist
-    // 9.5 forwards to arm
-
-    // 17 forwards
-    // SOH
-    // CAH
-    // TOA
+    /**
+     * Solves IK and moves the elevator, arm, and wrist in parallel. Does nothing and raises an alert
+     * if the target is out of reach.
+     *
+     * @param posTo    target end-effector position in inches (x forward, y up)
+     * @param wristPos desired wrist angle relative to the ground
+     */
     public Command goTo(Translation2d posTo, Rotation2d wristPos) {
         return Commands.defer(
                 () -> {
-
-                    // we know hypot = 10
-                    // bottom is this
                     if (posTo.getX() > 19.5 || posTo.getX() < 9.5 || posTo.getY() < 3 || posTo.getY() > 60) {
                         IK_OUT_RANGE.set(true);
                         return Commands.none();
                     }
-                    // arm calcs
                     double armExtensionDelta = 10 - (19.5 - posTo.getX());
 
                     Rotation2d armAngle = Rotation2d.fromRadians(-Math.acos(armExtensionDelta / 10));
-                    // arm = -20
-                    // dif from 90 = -110
-                    // wrist = -73
 
+                    // Wrist is geared through the arm, so arm motion must be compensated for
                     Rotation2d wristAngle = Rotation2d.fromDegrees(
                             ((armAngle.getDegrees() - 90) * WristConstants.WRIST_GEAR_RATIO_TO_ARM)
                                     + (-90 - armAngle.getDegrees() + wristPos.getDegrees()));
-                    // - (90 + armAngle.getDegrees() + wristPos.getDegrees()));
 
                     double amrHeightDelta = Math.sin(armAngle.getRadians()) * 10;
 
-                    //                    if (posTo.getY() < 10 + amrHeightDelta) {
-                    //                        armAngle = Rotation2d.fromDegrees(-armAngle.getDegrees());
-                    //                        amrHeightDelta *= -1;
-                    //                    }
-
-                    // elevator height = 20 - 3 - 10
-                    // elevator height = 7
-                    // cuz 20 desired - 3 from arm - 10 initaly
                     double elevatorHeightInches = posTo.getY() - amrHeightDelta - 10;
 
                     return Commands.parallel(
                             elevator.goToSetpoint(Units.inchesToMeters(elevatorHeightInches)),
                             arm.commandMoveToPosition(armAngle),
                             wrist.commandMoveToPosition(wristAngle));
-                    // Rotation2d.fromDegrees((90 + armAngle.getDegrees() - wristPos.getDegrees()))));
                 },
                 Set.of(elevator, arm, wrist));
     }
+
+    @AutoLogOutput(key = "Superstructure/IK")
+    private Translation2d calculateIK() {
+        Translation2d ik = new Translation2d();
+        ik = ik.plus(new Translation2d(9.5, Units.metersToInches(elevator.getPosition()) + 10));
+        ik = ik.plus(new Translation2d(
+                Math.cos(arm.getPosition().getRadians()) * 10,
+                Math.sin(arm.getPosition().getRadians()) * 10));
+        ik = ik.times(0.0254);
+        return ik;
+    }
 }
-
-                    /*
-                    Planned rule (not active yet, see the commented code below):
-                    if the current state is STOW_CONE_INVERTED or INTAKE_UPRIGHT_INVERTED,
-                    and the goal is STOW, STOW_CONE or INTAKE_TIPPED,
-                    and a cone is held,
-                    then go to STOW_CONE_INVERTED instead.
-                     */
-                    //                    if (
-                    //                            (this.state == SuperstructureState.STOW_CONE_INVERTED ||
-                    //                            this.state == SuperstructureState.INTAKE_UPRIGHT_INVERTED)
-                    //                            && (goalState == SuperstructureState.STOW ||
-                    //                            goalState == SuperstructureState.STOW_CONE ||
-                    //                            goalState == SuperstructureState.INTAKE_TIPPED)
-                    //                            && intake.hasCone()
-                    //                    ) {
-                    //                        this.state =  SuperstructureState.STOW_CONE_INVERTED;
-                    //                    }
-                    //
-                    //
-                    //                    if (
-                    //                            (this.state == SuperstructureState.STOW_CONE)
-                    //                                    && (goalState == SuperstructureState.STOW_CONE_INVERTED ||
-                    //                                    goalState == SuperstructureState.STOW)
-                    //                    ) {
-                    //                       this.state
-                    //                    }
-
-                    /*
-                    Transitions that would break something, and what to do instead:
-                    From                      To                    Resolution
-                    STOW_CONE                 STOW_CONE_INVERTED    stay in STOW_CONE
-                    STOW_CONE                 SCORE_INVERTED        stay in STOW_CONE
-                    STOW_CONE_INVERTED        INTAKE_TIPPED         stay in STOW_CONE_INVERTED
-                    STOW_CONE_INVERTED        STOW / STOW_CONE      stay in STOW_CONE_INVERTED
-                    INTAKE_UPRIGHT_INVERTED   STOW / STOW_CONE      go to STOW_CONE_INVERTED
-                     */
-
-                    // Only safeguard for arm:
-                    //                    // 1. If we have a cone the arm state must reflect that.
-                    //                    if (intake.hasCone() && this.state.armState == Arm.ArmState.STOW) {
-                    //                        armState = Arm.ArmState.STOW_CONE;
-                    //                    } else armState = this.state.armState;
-                    //
-                    //                    // No safeguard for elevator I can think of yet.
-                    //                    elevatorState = this.state.elevatorState;
-
-                    // Only safeguard for wrist:
-                    // 1. If we have a cone that was picked up backwards we cannot stow normally
-                    //                    if (intake.hasCone()
-                    //                            && this.state.intakeState == Wrist.WristState.STOW
-                    //                            && actionState.intakeState !=
-                    // Wrist.WristState.INTAKE_UPRIGHT_INVERTED) {
-                    //                        wristState = Wrist.WristState.STOW_CONE;
-                    //                    } else wristState = this.state.intakeState;
-                    //
-                    //                    // if elelvator intake tippeD
-                    //                    elevator.goToSetpoint(elevatorState);
-                    //                    arm.commandMoveToState(armState);
-                    //                    wrist.commandMoveToState(wristState);
-                    //
-                    //                    this.actionState = this.state;
-                    //                },
-                    //                (Subsystem) this);}
-
-// final double elevatorChange = state.elevatorState.position - goalState.elevatorState.position;
-// final Rotation2d armChange =
-//        Rotation2d.fromDegrees(state.armState.position().getDegrees()
-//                - goalState.armState.position().getDegrees());
-//// + being rotating up.
-// Rotation2d currentWristRelative =
-//        Rotation2d.fromDegrees(-(90 - wrist.getPosition().getDegrees())
-//                - arm.getPosition().getDegrees());
-// Rotation2d stateWristRelative = Rotation2d.fromDegrees(
-//        -(90 - state.intakeState.position().getDegrees())
-//                - state.armState.position().getDegrees());
-// final Rotation2d wristChangeRelativeToArm =
-//        Rotation2d.fromDegrees(stateWristRelative.getDegrees() - currentWristRelative.getDegrees());

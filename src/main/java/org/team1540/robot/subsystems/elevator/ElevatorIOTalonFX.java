@@ -12,6 +12,7 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.*;
 
+/** Elevator IO using a right TalonFX leader and an opposed left follower. */
 public class ElevatorIOTalonFX implements ElevatorIO {
     private final TalonFX rightMotorLeader = new TalonFX(ElevatorConstants.RIGHT_MOTOR_CAN_ID);
     private final TalonFX leftMotorFollower = new TalonFX(ElevatorConstants.LEFT_MOTOR_CAN_ID);
@@ -49,7 +50,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
         configs.Slot0.kD = ElevatorConstants.KD;
         configs.Slot0.kG = ElevatorConstants.KG;
         configs.Slot0.kV = ElevatorConstants.KV;
-        configs.Slot0.kS = ElevatorConstants.KS; // static friction
+        configs.Slot0.kS = ElevatorConstants.KS;
         configs.Slot0.kA = ElevatorConstants.KA;
         configs.MotionMagic.MotionMagicCruiseVelocity = ElevatorConstants.CRUISE_VELOCITY_MPS;
         configs.MotionMagic.MotionMagicAcceleration = ElevatorConstants.MAXIMUM_ACCELERATION_MPS2;
@@ -122,7 +123,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     }
 
     @Override
-    public void setBrakeMode(boolean brakeMode) { //
+    public void setBrakeMode(boolean brakeMode) {
         if (brakeMode) {
             configs.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         } else {
@@ -145,7 +146,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     public void configFF(double kG, double kV, double kS, double kA) {
         configs.Slot0.kG = kG;
         configs.Slot0.kV = kV;
-        configs.Slot0.kS = kS; // static friction
+        configs.Slot0.kS = kS;
         configs.Slot0.kA = kA;
         rightMotorLeader.getConfigurator().apply(configs);
         leftMotorFollower.getConfigurator().apply(configs);

@@ -3,6 +3,7 @@ package org.team1540.robot.subsystems.Intake;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
+/** Hardware ID, voltages, and current limits for the intake. */
 public final class IntakeConstants {
     public static final int motorID = 7;
     public static final double gearRatio = 2;

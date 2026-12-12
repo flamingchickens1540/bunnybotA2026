@@ -2,6 +2,7 @@ package org.team1540.robot.subsystems.Arm;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 
+/** Hardware IDs, limits, gearing, and control gains for the arm. */
 public class ArmConstants {
     public static Rotation2d ARM_MIN_ANGLE = Rotation2d.fromDegrees(-45);
     public static Rotation2d ARM_MAX_ANGLE = Rotation2d.fromDegrees(115);

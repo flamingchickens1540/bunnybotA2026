@@ -16,6 +16,7 @@ import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.*;
 
+/** Arm IO using a single TalonFX with Motion Magic and soft limits. */
 class ArmIOTalonFX implements ArmIO {
     private final TalonFX armTalonFX = new TalonFX(ArmConstants.ARM_MOTOR_ID);
 

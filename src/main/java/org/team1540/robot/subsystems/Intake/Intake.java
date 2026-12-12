@@ -6,6 +6,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.team1540.robot.util.LoggedTracer;
 
+/** Single-motor roller intake run at fixed voltages. */
 public class Intake extends SubsystemBase {
     private static boolean hasInstance = false;
     private final IntakeIO io;
@@ -23,42 +24,52 @@ public class Intake extends SubsystemBase {
         LoggedTracer.record("Intake");
     }
 
+    /** Runs the rollers inward. */
     public void intake() {
         io.setIntakeVoltage(IntakeConstants.intakeVolts);
     }
 
+    /** Runs the rollers outward. */
     public void outtake() {
         io.setIntakeVoltage(IntakeConstants.outtakeVolts);
     }
 
+    /** Intakes while scheduled, then stops. */
     public Command intakeCommand() {
         return Commands.startEnd(this::intake, this::stop, this);
     }
 
+    /** Outtakes while scheduled, then stops. */
     public Command outtakeCommand() {
         return Commands.startEnd(this::outtake, this::stop, this);
     }
 
+    /** Stops the rollers. */
     public void stop() {
         io.setIntakeVoltage(0);
     }
 
+    /** @param isBrakeMode true for brake, false for coast */
     public void setBrakeMode(boolean isBrakeMode) {
         io.setBrakeMode(isBrakeMode);
     }
 
+    /** @return whether a cone is held (not implemented, always false) */
     public boolean hasCone() {
         return false;
     }
 
+    /** @return an intake backed by real TalonFX hardware */
     public static Intake createReal() {
         return new Intake(new IntakeIOTalonFX());
     }
 
+    /** @return an intake with no-op IO */
     public static Intake createDummy() {
         return new Intake(new IntakeIO() {});
     }
 
+    /** @return an intake for simulation (currently no-op IO) */
     public static Intake createSim() {
         return new Intake(new IntakeIO() {});
     }

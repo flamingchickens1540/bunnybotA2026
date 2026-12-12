@@ -2,6 +2,7 @@ package org.team1540.robot.subsystems.Intake;
 
 import org.littletonrobotics.junction.AutoLog;
 
+/** Hardware abstraction for the intake. */
 public interface IntakeIO {
     @AutoLog
     class IntakeIOInputs {

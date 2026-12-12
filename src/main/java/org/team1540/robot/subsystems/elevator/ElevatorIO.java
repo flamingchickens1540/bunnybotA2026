@@ -2,6 +2,7 @@ package org.team1540.robot.subsystems.elevator;
 
 import org.littletonrobotics.junction.AutoLog;
 
+/** Hardware abstraction for the elevator. */
 public interface ElevatorIO {
     @AutoLog
     class ElevatorIOInputs {
@@ -20,15 +21,6 @@ public interface ElevatorIO {
         public double leftSupplyCurrentAmps;
         public double leftAppliedVolts;
     }
-
-    // X representing which motor.
-    // XConnected
-    // XTempCelcius
-    // XAppliedVolts
-    // XStatorCurrentAmps
-    // XSupplyCurrentAmps
-    // XPositionMeters
-    // XVelocityMPS
 
     public default void moveTo(double position) {}
 

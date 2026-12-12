@@ -3,6 +3,7 @@ package org.team1540.robot.subsystems.Arm;
 import edu.wpi.first.math.geometry.Rotation2d;
 import org.littletonrobotics.junction.AutoLog;
 
+/** Hardware abstraction for the arm. */
 public interface ArmIO {
     @AutoLog
     class ArmIOInputs {

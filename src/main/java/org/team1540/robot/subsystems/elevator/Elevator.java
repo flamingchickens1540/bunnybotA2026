@@ -14,6 +14,7 @@ import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.util.LoggedTracer;
 import org.team1540.robot.util.LoggedTunableNumber;
 
+/** Two-motor linear elevator driven by Motion Magic. Positions are in meters. */
 public class Elevator extends SubsystemBase {
 
     private static boolean hasInstance;
@@ -39,29 +40,39 @@ public class Elevator extends SubsystemBase {
         this.io = elevatorIO;
     }
 
+    /** @param positionMeters new setpoint, clamped to the height limits */
     public void setPosition(double positionMeters) {
         positionMeters = MathUtil.clamp(positionMeters, MIN_HEIGHT_METERS, MAX_HEIGHT_METERS);
         setpoint = positionMeters;
     }
 
+    /** Stops both motors. */
     public void stop() {
         io.setVoltage(0.0);
     }
 
+    /** @return current target height in meters */
     @AutoLogOutput(key = "Elevator/SetpointMeters")
     public double getSetpoint() {
         return setpoint;
     }
 
+    /** @return true if the elevator is within tolerance of its setpoint */
     @AutoLogOutput(key = "Elevator/IsAtSetpoint")
     public boolean isAtSetpoint() {
         return MathUtil.isNear(setpoint, inputs.rightPositionMeters, POSITION_TOLERANCE_METERS);
     }
 
+    public double getPosition() {
+        return inputs.rightPositionMeters;
+    }
+
+    /** @param volts open-loop voltage to apply */
     public void setVoltage(double volts) {
         io.setVoltage(volts);
     }
 
+    /** Applies open-loop voltage while scheduled, then stops. */
     public Command setVoltageCommand(DoubleSupplier volts) {
         return Commands.run(
                         () -> {
@@ -71,10 +82,12 @@ public class Elevator extends SubsystemBase {
                 .finallyDo(() -> setVoltage(0));
     }
 
+    /** Commands the motors toward the stored setpoint. */
     public void moveTo() {
         io.moveTo(setpoint);
     }
 
+    /** @param height height in meters to set the encoders to */
     public Command resetPosition(double height) {
         return Commands.runOnce(
                 () -> {
@@ -83,6 +96,7 @@ public class Elevator extends SubsystemBase {
                 this);
     }
 
+    /** Drives down until the motors stall on the bottom stop, then zeros the encoders. */
     public Command performZeroOperation() {
         return Commands.runOnce(
                         () -> {
@@ -96,6 +110,11 @@ public class Elevator extends SubsystemBase {
                 .finallyDo(() -> io.setVoltage(0));
     }
 
+    /**
+     * Moves to an absolute height (clamped to limits); ends at the setpoint.
+     *
+     * @param positionMeters target height in meters
+     */
     public Command goToSetpoint(double positionMeters) {
         return Commands.run(
                         () -> {
@@ -106,6 +125,11 @@ public class Elevator extends SubsystemBase {
                 .until(this::isAtSetpoint);
     }
 
+    /**
+     * Moves by an offset from the current setpoint (clamped to limits); ends at the setpoint.
+     *
+     * @param amount meters to add to the setpoint
+     */
     public Command commandMoveRelative(double amount) {
         return Commands.runOnce(
                         () -> setpoint = MathUtil.clamp(amount + setpoint, MIN_HEIGHT_METERS, MAX_HEIGHT_METERS), this)
@@ -131,6 +155,7 @@ public class Elevator extends SubsystemBase {
         LoggedTracer.record("Elevator");
     }
 
+    /** @return an elevator backed by real TalonFX hardware */
     public static Elevator createReal() {
         return new Elevator(new ElevatorIOTalonFX());
     }

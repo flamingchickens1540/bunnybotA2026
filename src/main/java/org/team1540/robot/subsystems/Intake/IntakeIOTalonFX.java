@@ -11,6 +11,7 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.*;
 
+/** Intake IO using a single TalonFX. */
 public class IntakeIOTalonFX implements IntakeIO {
     private static int getMotorID() {
         if (motorID < 0) throw new IllegalStateException("Confirm CAN ID of intake motor");

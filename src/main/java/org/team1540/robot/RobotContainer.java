@@ -29,17 +29,6 @@ public class RobotContainer {
     }
 
     private void configureButtonBindings() {
-        //        driverControls.zero.onTrue(Commands.parallel(arm.performZeroingSequence(),
-        // wrist.performZeroingSequence()));
-        //
-        //        driverControls.intakeStraight.whileTrue(wrist.commandMoveToPosition(Rotation2d.fromDegrees(0)));
-        //        driverControls.intakeUp.whileTrue(wrist.commandMoveToPosition(Rotation2d.fromDegrees(90)));
-        //
-        //        driverControls.moveArmStraight.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(0)));
-        //        driverControls.moveArmUp.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(90)));
-        //
-        //
-
         driverControls.zeroElevator.onTrue(elevator.performZeroOperation());
         driverControls.zeroArm.onTrue(arm.performZeroingSequence());
         driverControls.zeroWrist.onTrue(wrist.performZeroingSequence());
@@ -48,6 +37,9 @@ public class RobotContainer {
 
         driverControls.intakeTipped.whileTrue(superstructure.doThing(Superstructure.SuperstructureState.INTAKE_TIPPED));
         driverControls.drop.whileTrue(superstructure.doThing(Superstructure.SuperstructureState.DROP_NORMAL));
+
+        driverControls.moveElevUp.onTrue(elevator.commandMoveRelative(0.10));
+        driverControls.moveElevDown.onTrue(elevator.commandMoveRelative(-0.10));
     }
 
     private void configureAutoRoutines() {}
