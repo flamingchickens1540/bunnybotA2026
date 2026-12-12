@@ -35,7 +35,6 @@ class ArmIOTalonFX implements ArmIO {
     private final Debouncer armConnectedDebounce = new Debouncer(0.5);
 
     ArmIOTalonFX() {
-
         armGains.kP = ArmConstants.ARM_KP;
         armGains.kI = ArmConstants.ARM_KI;
         armGains.kD = ArmConstants.ARM_KD;
@@ -44,7 +43,7 @@ class ArmIOTalonFX implements ArmIO {
         armGains.kG = ArmConstants.ARM_KG;
         armGains.GravityType = GravityTypeValue.Arm_Cosine;
 
-        // Configuring supply limits and hard stops for motor
+        armTalonFXconfig.Feedback.SensorToMechanismRatio = ArmConstants.ARM_GEAR_RATIO;
 
         armTalonFXconfig.CurrentLimits.SupplyCurrentLimitEnable = true;
         armTalonFXconfig.CurrentLimits.SupplyCurrentLimit = ArmConstants.ARM_SUPPLY_LIMIT_AMPS;
@@ -56,12 +55,8 @@ class ArmIOTalonFX implements ArmIO {
         armTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
         armTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = ArmConstants.ARM_MIN_ANGLE.getRotations();
 
-        armTalonFXconfig.Feedback.SensorToMechanismRatio = ArmConstants.ARM_GEAR_RATIO;
-
-        armTalonFXconfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+        armTalonFXconfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
         armTalonFXconfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-
-        // Configurating ideal acceleration and cruise velocity for motor
 
         MotionMagicConfigs motionMagicConfigs = armTalonFXconfig.MotionMagic;
         motionMagicConfigs.MotionMagicAcceleration = ArmConstants.ARM_ACCELERATION_RPS2;
@@ -69,7 +64,7 @@ class ArmIOTalonFX implements ArmIO {
 
         armTalonFX.getConfigurator().apply(armTalonFXconfig);
 
-        // Setting logger frequency
+        armTalonFX.optimizeBusUtilization();
         BaseStatusSignal.setUpdateFrequencyForAll(
                 50,
                 armStatorCurrent,
@@ -79,10 +74,9 @@ class ArmIOTalonFX implements ArmIO {
                 armMotorTemp,
                 armVelocity,
                 armPIDError);
-        armTalonFX.optimizeBusUtilization();
     }
 
-    // Changes arm pid
+    @Override
     public void setArmPID(double kP, double kI, double kD) {
         Slot0Configs cfgs = armTalonFXconfig.Slot0;
         armTalonFX.getConfigurator().refresh(cfgs);
@@ -92,7 +86,7 @@ class ArmIOTalonFX implements ArmIO {
         armTalonFX.getConfigurator().apply(cfgs);
     }
 
-    // Changes arm feedforward
+    @Override
     public void setArmFF(double kS, double kV, double kG) {
         Slot0Configs cfgs = armTalonFXconfig.Slot0;
         armTalonFX.getConfigurator().refresh(cfgs);
@@ -102,22 +96,34 @@ class ArmIOTalonFX implements ArmIO {
         armTalonFX.getConfigurator().apply(cfgs);
     }
 
-    // Makes arm go to setpoint
-    public void setArmSetpoint(Rotation2d rotations) {
+    @Override
+    public void moveToPosition(Rotation2d rotations) {
         armTalonFX.setControl(armPositionReq.withPosition(rotations.getRotations()));
     }
 
-    // Makes motor use this voltage
+    @Override
+    public void setSoftwareLimits(boolean state) {
+        armTalonFXconfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = state;
+        armTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = state;
+        armTalonFX.getConfigurator().apply(armTalonFXconfig);
+    }
+
+    @Override
     public void setArmVoltage(double voltage) {
         armTalonFX.setControl(armVoltageReq.withOutput(voltage));
     }
 
-    // Changes brake mode
+    @Override
     public void setBrakeMode(boolean isBrakeMode) {
         armTalonFXconfig.MotorOutput.NeutralMode = isBrakeMode ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     }
 
-    // Updates log data
+    @Override
+    public void zeroToPosition(Rotation2d position) {
+        armTalonFX.setPosition(position.getRotations());
+    }
+
+    @Override
     public void updateInputs(ArmIOInputs inputs) {
         StatusCode armStatus = BaseStatusSignal.refreshAll(
                 armStatorCurrent,
