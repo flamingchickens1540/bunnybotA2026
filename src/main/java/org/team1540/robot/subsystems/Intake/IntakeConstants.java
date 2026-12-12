@@ -7,8 +7,8 @@ public final class IntakeConstants {
     public static final int motorID = 7;
     public static final double gearRatio = 2;
 
-    public static final double intakeVolts = 6;
-    public static final double outtakeVolts = -6;
+    public static final double intakeVolts = -6;
+    public static final double outtakeVolts = 6;
 
     public static final double intakeSupplyLimitAmps = 40;
     public static final boolean supplyCurrentLimitEnabled = true;

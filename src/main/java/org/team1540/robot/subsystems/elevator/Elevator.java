@@ -48,12 +48,12 @@ public class Elevator extends SubsystemBase {
         io.setVoltage(0.0);
     }
 
-    @AutoLogOutput
+    @AutoLogOutput(key = "Elevator/SetpointMeters")
     public double getSetpoint() {
         return setpoint;
     }
 
-    @AutoLogOutput
+    @AutoLogOutput(key = "Elevator/IsAtSetpoint")
     public boolean isAtSetpoint() {
         return MathUtil.isNear(setpoint, inputs.rightPositionMeters, POSITION_TOLERANCE_METERS);
     }
@@ -71,12 +71,29 @@ public class Elevator extends SubsystemBase {
                 .finallyDo(() -> setVoltage(0));
     }
 
+    public void moveTo() {
+        io.moveTo(setpoint);
+    }
+
     public Command resetPosition(double height) {
         return Commands.runOnce(
                 () -> {
                     io.resetPosition(height);
                 },
                 this);
+    }
+
+    public Command performZeroOperation() {
+        return Commands.runOnce(
+                        () -> {
+                            io.setVoltage(-3);
+                        },
+                        this)
+                .andThen(Commands.waitSeconds(0.3))
+                .andThen(Commands.waitUntil(() ->
+                        Math.abs(inputs.rightStatorCurrentAmps) > 40 || Math.abs(inputs.leftStatorCurrentAmps) > 40))
+                .andThen(resetPosition(0))
+                .finallyDo(() -> io.setVoltage(0));
     }
 
     public Command goToSetpoint(double positionMeters) {
@@ -86,6 +103,13 @@ public class Elevator extends SubsystemBase {
                             io.moveTo(setpoint);
                         },
                         this)
+                .until(this::isAtSetpoint);
+    }
+
+    public Command commandMoveRelative(double amount) {
+        return Commands.runOnce(
+                        () -> setpoint = MathUtil.clamp(amount + setpoint, MIN_HEIGHT_METERS, MAX_HEIGHT_METERS), this)
+                .andThen(Commands.run(this::moveTo, this))
                 .until(this::isAtSetpoint);
     }
 

@@ -3,6 +3,7 @@ package org.team1540.robot.subsystems;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -17,8 +18,8 @@ import org.team1540.robot.subsystems.elevator.Elevator;
 
 public class Superstructure extends SubsystemBase {
     public enum SuperstructureState { // 18.897
-        INTAKE_TIPPED(new Translation2d(18.897, 6.5), Rotation2d.fromDegrees(70));
-
+        INTAKE_TIPPED(new Translation2d(18.5, 7.5), Rotation2d.fromDegrees(70)),
+        DROP_NORMAL(new Translation2d(19.5, 40), Rotation2d.fromDegrees(0));
         private final Translation2d translation;
         private final Rotation2d writRotation;
 
@@ -67,6 +68,7 @@ public class Superstructure extends SubsystemBase {
     public Command goTo(Translation2d posTo, Rotation2d wristPos) {
         return Commands.defer(
                 () -> {
+
                     // we know hypot = 10
                     // bottom is this
                     if (posTo.getX() > 19.5 || posTo.getX() < 9.5 || posTo.getY() < 3 || posTo.getY() > 60) {
@@ -82,7 +84,9 @@ public class Superstructure extends SubsystemBase {
                     // wrist = -73
 
                     Rotation2d wristAngle = Rotation2d.fromDegrees(
-                            ((armAngle.getDegrees() - 90) * WristConstants.WRIST_GEAR_RATIO_TO_ARM));
+                            ((armAngle.getDegrees() - 90) * WristConstants.WRIST_GEAR_RATIO_TO_ARM)
+                                    + (-90 - armAngle.getDegrees() + wristPos.getDegrees()));
+                    // - (90 + armAngle.getDegrees() + wristPos.getDegrees()));
 
                     double amrHeightDelta = Math.sin(armAngle.getRadians()) * 10;
 
@@ -94,11 +98,12 @@ public class Superstructure extends SubsystemBase {
                     // elevator height = 20 - 3 - 10
                     // elevator height = 7
                     // cuz 20 desired - 3 from arm - 10 initaly
-                    double elevatorHeight = posTo.getY() - amrHeightDelta - 10;
+                    double elevatorHeightInches = posTo.getY() - amrHeightDelta - 10;
 
                     return Commands.parallel(
-                            // elevator.goToSetpoint(Units.inchesToMeters(elevatorHeight)),
-                            arm.commandMoveToPosition(armAngle), wrist.commandMoveToPosition(wristAngle));
+                            elevator.goToSetpoint(Units.inchesToMeters(elevatorHeightInches)),
+                            arm.commandMoveToPosition(armAngle),
+                            wrist.commandMoveToPosition(wristAngle));
                     // Rotation2d.fromDegrees((90 + armAngle.getDegrees() - wristPos.getDegrees()))));
                 },
                 Set.of(elevator, arm, wrist));

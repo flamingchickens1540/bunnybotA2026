@@ -6,6 +6,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.filter.Debouncer;
@@ -37,8 +38,9 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     public ElevatorIOTalonFX() {
         configs = new TalonFXConfiguration();
         configs.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-        configs.Feedback.SensorToMechanismRatio = ElevatorConstants.GEAR_RATIO;
-        configs.CurrentLimits.SupplyCurrentLimit = 67;
+        configs.Feedback.SensorToMechanismRatio = ElevatorConstants.MOTOR_ROTS_PER_METER;
+        configs.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+        configs.CurrentLimits.SupplyCurrentLimit = 60;
         configs.CurrentLimits.SupplyCurrentLimitEnable = true;
         configs.CurrentLimits.SupplyCurrentLowerLimit = 40;
         configs.CurrentLimits.SupplyCurrentLowerTime = 1.5;

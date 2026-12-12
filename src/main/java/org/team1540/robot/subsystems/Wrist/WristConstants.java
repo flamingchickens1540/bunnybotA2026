@@ -3,7 +3,7 @@ package org.team1540.robot.subsystems.Wrist;
 import edu.wpi.first.math.geometry.Rotation2d;
 
 public class WristConstants {
-    public static Rotation2d WRIST_MIN_ANGLE = Rotation2d.fromDegrees(-130);
+    public static Rotation2d WRIST_MIN_ANGLE = Rotation2d.fromDegrees(-150);
     public static Rotation2d WRIST_MAX_ANGLE = Rotation2d.fromDegrees(150);
     public static int WRIST_MOTOR_ID = 15;
 
@@ -28,5 +28,5 @@ public class WristConstants {
     public static double WRIST_CRUISE_VELOCITY_RPS = 4;
     public static double WRIST_ACCELERATION_RPS2 = 5;
 
-    public static Rotation2d WRIST_ERROR_TOLERANCE = Rotation2d.fromDegrees(3);
+    public static Rotation2d WRIST_ERROR_TOLERANCE = Rotation2d.fromDegrees(6);
 }

@@ -51,12 +51,12 @@ class WristIOTalonFX implements WristIO {
         wristTalonFXconfig.CurrentLimits.SupplyCurrentLowerLimit = WristConstants.WRIST_SUPPLY_LOWER_LIMIT_AMPS;
         wristTalonFXconfig.CurrentLimits.SupplyCurrentLowerTime = WristConstants.WRIST_SUPPLY_LOWER_TIME_S;
 
-        wristTalonFXconfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-        wristTalonFXconfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold =
-                WristConstants.WRIST_MAX_ANGLE.getRotations();
-        wristTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
-        wristTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold =
-                WristConstants.WRIST_MIN_ANGLE.getRotations();
+        //        wristTalonFXconfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
+        //        wristTalonFXconfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold =
+        //                WristConstants.WRIST_MAX_ANGLE.getRotations();
+        //        wristTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
+        //        wristTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold =
+        //                WristConstants.WRIST_MIN_ANGLE.getRotations();
 
         wristTalonFXconfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
         wristTalonFXconfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
@@ -106,8 +106,8 @@ class WristIOTalonFX implements WristIO {
 
     @Override
     public void setSoftwareLimits(boolean state) {
-        wristTalonFXconfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = state;
-        wristTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = state;
+        wristTalonFXconfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = false;
+        wristTalonFXconfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = false;
         wristTalonFX.getConfigurator().apply(wristTalonFXconfig);
     }
 

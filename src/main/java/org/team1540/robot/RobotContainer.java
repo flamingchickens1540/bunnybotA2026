@@ -1,6 +1,5 @@
 package org.team1540.robot;
 
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import org.team1540.robot.controls.DriverControls;
@@ -30,21 +29,25 @@ public class RobotContainer {
     }
 
     private void configureButtonBindings() {
-        driverControls.zero.onTrue(Commands.parallel(arm.performZeroingSequence(), wrist.performZeroingSequence()));
-
-        driverControls.intakeStraight.whileTrue(wrist.commandMoveToPosition(Rotation2d.fromDegrees(0)));
-        driverControls.intakeUp.whileTrue(wrist.commandMoveToPosition(Rotation2d.fromDegrees(90)));
-
-        driverControls.moveArmStraight.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(0)));
-        driverControls.moveArmUp.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(90)));
-
-        driverControls.intakeTipped.onTrue(superstructure.doThing(Superstructure.SuperstructureState.INTAKE_TIPPED));
+        //        driverControls.zero.onTrue(Commands.parallel(arm.performZeroingSequence(),
+        // wrist.performZeroingSequence()));
         //
-        // driverControls.intakeTipped.onTrue(superstructure.setGoal(Superstructure.SuperstructureState.INTAKE_TIPPED));
+        //        driverControls.intakeStraight.whileTrue(wrist.commandMoveToPosition(Rotation2d.fromDegrees(0)));
+        //        driverControls.intakeUp.whileTrue(wrist.commandMoveToPosition(Rotation2d.fromDegrees(90)));
         //
-        //        driverControls.intakeInverse.onTrue(
-        //                superstructure.setGoal(Superstructure.SuperstructureState.INTAKE_UPRIGHT_INVERTED));
+        //        driverControls.moveArmStraight.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(0)));
+        //        driverControls.moveArmUp.whileTrue(arm.commandMoveToPosition(Rotation2d.fromDegrees(90)));
+        //
+        //
 
+        driverControls.zeroElevator.onTrue(elevator.performZeroOperation());
+        driverControls.zeroArm.onTrue(arm.performZeroingSequence());
+        driverControls.zeroWrist.onTrue(wrist.performZeroingSequence());
+        driverControls.zeroAll.onTrue(Commands.parallel(
+                arm.performZeroingSequence(), wrist.performZeroingSequence(), elevator.performZeroOperation()));
+
+        driverControls.intakeTipped.whileTrue(superstructure.doThing(Superstructure.SuperstructureState.INTAKE_TIPPED));
+        driverControls.drop.whileTrue(superstructure.doThing(Superstructure.SuperstructureState.DROP_NORMAL));
     }
 
     private void configureAutoRoutines() {}
