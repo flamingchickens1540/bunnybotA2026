@@ -6,4 +6,6 @@ import edu.wpi.first.apriltag.AprilTagFields;
 public class FieldConstants {
     public static final AprilTagFieldLayout aprilTagLayout =
             AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
+    public static double fieldLength = 16.722;
+    public static double fieldWidth = 8.026;
 }

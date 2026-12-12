@@ -2,6 +2,8 @@ import org.gradle.internal.os.OperatingSystem
 
 pluginManagement {
     repositories {
+        maven { url 'https://googleapis.com' }
+        mavenCentral()
         mavenLocal()
         gradlePluginPortal()
         String frcYear = '2025'
