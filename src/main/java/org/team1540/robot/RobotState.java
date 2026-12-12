@@ -1,18 +1,12 @@
 package org.team1540.robot;
 
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.interpolation.TimeInterpolatableBuffer;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import org.littletonrobotics.junction.AutoLogOutput;
@@ -106,42 +100,44 @@ public class RobotState {
     //            double timestampSecs,
     //            double ambiguity) {}
 
-
-    public boolean addVisionMeasurement(AprilTagVisionIO.PoseObservation visionPose) {
-        if (shouldAcceptVision(visionPose) && poseResetTimer.hasElapsed(0.1)) {
-            poseEstimator.addVisionMeasurement(
-                    visionPose.estimatedPoseMeters().toPose2d(),
-                    visionPose.timestampSecs(),
-                    getStdDevs(visionPose, XY_STD_DEV_COEFF, ROT_STD_DEV_COEFF));
-            return true;
-        }
-        return false;
-    }
-
-    private Matrix<N3, N1> getStdDevs(
-            AprilTagVisionIO.PoseObservation poseObservation, double xyCoeff, double rotCoeff) {
-        double xyStdDev = xyCoeff * Math.pow(poseObservation.avgTagDistance(), 2.0) / poseObservation.numTagsSeen();
-        double rotStdDev = rotCoeff * Math.pow(poseObservation.avgTagDistance(), 2.0) / poseObservation.numTagsSeen();
-        return VecBuilder.fill(
-                xyStdDev,
-                xyStdDev,
-                DriverStation.isEnabled() && poseObservation.numTagsSeen() <= 1 ? Double.POSITIVE_INFINITY : rotStdDev);
-    }
-
-
-    private boolean shouldAcceptVision(AprilTagVisionIO.PoseObservation poseObservation) {
-        Pose3d estimatedPose = poseObservation.estimatedPoseMeters();
-        return poseObservation.numTagsSeen() >= MIN_ACCEPTED_NUM_TAGS // Must see sufficient tags
-                && (poseObservation.numTagsSeen() > 1
-                || poseObservation.ambiguity() < MAX_AMBIGUITY) // Must be multiple tags or low ambiguity
-                // Must be within field roughly
-                && estimatedPose.getX() >= -MAX_OUTSIDE_OF_FIELD_TOLERANCE
-                && estimatedPose.getX() <= FieldConstants.fieldLength + MAX_OUTSIDE_OF_FIELD_TOLERANCE
-                && estimatedPose.getY() >= -MAX_OUTSIDE_OF_FIELD_TOLERANCE
-                && estimatedPose.getY() <= FieldConstants.fieldWidth + MAX_OUTSIDE_OF_FIELD_TOLERANCE
-                // Must not be actively flying
-                && Math.abs(estimatedPose.getZ()) <= MAX_ROBOT_Z_TOLERANCE;
-    }
+    //    public boolean addVisionMeasurement(AprilTagVisionIO.PoseObservation visionPose) {
+    //        if (shouldAcceptVision(visionPose) && poseResetTimer.hasElapsed(0.1)) {
+    //            poseEstimator.addVisionMeasurement(
+    //                    visionPose.estimatedPoseMeters().toPose2d(),
+    //                    visionPose.timestampSecs(),
+    //                    getStdDevs(visionPose, XY_STD_DEV_COEFF, ROT_STD_DEV_COEFF));
+    //            return true;
+    //        }
+    //        return false;
+    //    }
+    //
+    //    private Matrix<N3, N1> getStdDevs(
+    //            AprilTagVisionIO.PoseObservation poseObservation, double xyCoeff, double rotCoeff) {
+    //        double xyStdDev = xyCoeff * Math.pow(poseObservation.avgTagDistance(), 2.0) /
+    // poseObservation.numTagsSeen();
+    //        double rotStdDev = rotCoeff * Math.pow(poseObservation.avgTagDistance(), 2.0) /
+    // poseObservation.numTagsSeen();
+    //        return VecBuilder.fill(
+    //                xyStdDev,
+    //                xyStdDev,
+    //                DriverStation.isEnabled() && poseObservation.numTagsSeen() <= 1 ? Double.POSITIVE_INFINITY :
+    // rotStdDev);
+    //    }
+    //
+    //
+    //    private boolean shouldAcceptVision(AprilTagVisionIO.PoseObservation poseObservation) {
+    //        Pose3d estimatedPose = poseObservation.estimatedPoseMeters();
+    //        return poseObservation.numTagsSeen() >= MIN_ACCEPTED_NUM_TAGS // Must see sufficient tags
+    //                && (poseObservation.numTagsSeen() > 1
+    //                || poseObservation.ambiguity() < MAX_AMBIGUITY) // Must be multiple tags or low ambiguity
+    //                // Must be within field roughly
+    //                && estimatedPose.getX() >= -MAX_OUTSIDE_OF_FIELD_TOLERANCE
+    //                && estimatedPose.getX() <= FieldConstants.fieldLength + MAX_OUTSIDE_OF_FIELD_TOLERANCE
+    //                && estimatedPose.getY() >= -MAX_OUTSIDE_OF_FIELD_TOLERANCE
+    //                && estimatedPose.getY() <= FieldConstants.fieldWidth + MAX_OUTSIDE_OF_FIELD_TOLERANCE
+    //                // Must not be actively flying
+    //                && Math.abs(estimatedPose.getZ()) <= MAX_ROBOT_Z_TOLERANCE;
+    //    }
 
     public void setTrajectoryTarget(Pose2d target) {
         Logger.recordOutput("Odometry/Trajectory/TargetPose", target);
