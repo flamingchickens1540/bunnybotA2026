@@ -1,5 +1,7 @@
 package org.team1540.robot;
 
+import static org.team1540.robot.subsystems.Vision.VisionConstants.*;
+
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
@@ -19,8 +21,6 @@ import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.subsystems.Drivetrain.DrivetrainConstants;
 import org.team1540.robot.subsystems.Vision.VisionIO;
-
-import static org.team1540.robot.subsystems.Vision.VisionConstants.*;
 
 public class RobotState {
     private static RobotState instance = null;
@@ -101,52 +101,47 @@ public class RobotState {
         Logger.recordOutput("Odometry/Trajectory/Current", new Pose2d[0]);
     }
 
-     // use custom data ex
-     public record PoseObservation(
-                Pose3d estimatedPoseMeters,
-                int numTagsSeen,
-                double avgTagDistance,
-                double timestampSecs,
-                double ambiguity) {}
+    // use custom data ex
+    public record PoseObservation(
+            Pose3d estimatedPoseMeters,
+            int numTagsSeen,
+            double avgTagDistance,
+            double timestampSecs,
+            double ambiguity) {}
 
-        public boolean addVisionMeasurement(VisionIO.PoseObservation visionPose) {
-            if (shouldAcceptVision(visionPose) && poseResetTimer.hasElapsed(0.1)) {
-                poseEstimator.addVisionMeasurement(
-                        visionPose.poseMeters().toPose2d(),
-                        visionPose.timeStampSecs(),
-                        getStdDevs(visionPose, XY_STD_DEV_COEFF, ROT_STD_DEV_COEFF));
-                return true;
-            }
-            return false;
+    public boolean addVisionMeasurement(VisionIO.PoseObservation visionPose) {
+        if (shouldAcceptVision(visionPose) && poseResetTimer.hasElapsed(0.1)) {
+            poseEstimator.addVisionMeasurement(
+                    visionPose.poseMeters().toPose2d(),
+                    visionPose.timeStampSecs(),
+                    getStdDevs(visionPose, XY_STD_DEV_COEFF, ROT_STD_DEV_COEFF));
+            return true;
         }
+        return false;
+    }
 
-        private Matrix<N3, N1> getStdDevs(
-                VisionIO.PoseObservation poseObservation, double xyCoeff, double rotCoeff) {
-            double xyStdDev = xyCoeff * Math.pow(poseObservation.avgTagDistance(), 2.0) /
-     poseObservation.numTagsSeen();
-            double rotStdDev = rotCoeff * Math.pow(poseObservation.avgTagDistance(), 2.0) /
-     poseObservation.numTagsSeen();
-            return VecBuilder.fill(
-                    xyStdDev,
-                    xyStdDev,
-                    DriverStation.isEnabled() && poseObservation.numTagsSeen() <= 1 ? Double.POSITIVE_INFINITY :
-     rotStdDev);
-        }
+    private Matrix<N3, N1> getStdDevs(VisionIO.PoseObservation poseObservation, double xyCoeff, double rotCoeff) {
+        double xyStdDev = xyCoeff * Math.pow(poseObservation.avgTagDistance(), 2.0) / poseObservation.numTagsSeen();
+        double rotStdDev = rotCoeff * Math.pow(poseObservation.avgTagDistance(), 2.0) / poseObservation.numTagsSeen();
+        return VecBuilder.fill(
+                xyStdDev,
+                xyStdDev,
+                DriverStation.isEnabled() && poseObservation.numTagsSeen() <= 1 ? Double.POSITIVE_INFINITY : rotStdDev);
+    }
 
-
-        private boolean shouldAcceptVision(VisionIO.PoseObservation poseObservation) {
-            Pose3d estimatedPose = poseObservation.poseMeters();
-            return poseObservation.numTagsSeen() >= MIN_ACCEPTED_NUM_TAGS // Must see sufficient tags
-                    && (poseObservation.numTagsSeen() > 1
-                    || poseObservation.ambiguity() < MAX_AMBIGUITY) // Must be multiple tags or low ambiguity
-                    // Must be within field roughly
-                    && estimatedPose.getX() >= -MAX_OUTSIDE_OF_FIELD_TOLERANCE
-                    && estimatedPose.getX() <= FieldConstants.fieldLength + MAX_OUTSIDE_OF_FIELD_TOLERANCE
-                    && estimatedPose.getY() >= -MAX_OUTSIDE_OF_FIELD_TOLERANCE
-                    && estimatedPose.getY() <= FieldConstants.fieldWidth + MAX_OUTSIDE_OF_FIELD_TOLERANCE
-                    // Must not be actively flying
-                    && Math.abs(estimatedPose.getZ()) <= MAX_ROBOT_Z_TOLERANCE;
-        }
+    private boolean shouldAcceptVision(VisionIO.PoseObservation poseObservation) {
+        Pose3d estimatedPose = poseObservation.poseMeters();
+        return poseObservation.numTagsSeen() >= MIN_ACCEPTED_NUM_TAGS // Must see sufficient tags
+                && (poseObservation.numTagsSeen() > 1
+                        || poseObservation.ambiguity() < MAX_AMBIGUITY) // Must be multiple tags or low ambiguity
+                // Must be within field roughly
+                && estimatedPose.getX() >= -MAX_OUTSIDE_OF_FIELD_TOLERANCE
+                && estimatedPose.getX() <= FieldConstants.fieldLength + MAX_OUTSIDE_OF_FIELD_TOLERANCE
+                && estimatedPose.getY() >= -MAX_OUTSIDE_OF_FIELD_TOLERANCE
+                && estimatedPose.getY() <= FieldConstants.fieldWidth + MAX_OUTSIDE_OF_FIELD_TOLERANCE
+                // Must not be actively flying
+                && Math.abs(estimatedPose.getZ()) <= MAX_ROBOT_Z_TOLERANCE;
+    }
 
     public void setTrajectoryTarget(Pose2d target) {
         Logger.recordOutput("Odometry/Trajectory/TargetPose", target);
