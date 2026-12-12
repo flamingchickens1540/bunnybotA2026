@@ -148,7 +148,7 @@ public class Arm extends SubsystemBase {
                         () -> {
                             // Soft limits would stop the arm before the hard stop if the encoder is off
                             io.setSoftwareLimits(false);
-                            io.setArmVoltage(3);
+                            io.setArmVoltage(2);
                         },
                         this)
                 // Skip the startup current spike, then wait for the stall against the hard stop

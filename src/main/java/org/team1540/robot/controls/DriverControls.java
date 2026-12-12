@@ -6,7 +6,6 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import java.util.function.DoubleSupplier;
 
 public class DriverControls {
-    public static final DriverControls EnvisionController = new DriverControls(0);
 
     public final GenericHID hid;
 
@@ -17,6 +16,7 @@ public class DriverControls {
     public final Trigger zeroDriveOrientation;
 
     public final Trigger intakeTipped;
+    public final Trigger intakeUp;
     public final Trigger drop;
 
     public final Trigger zeroAll;
@@ -27,17 +27,21 @@ public class DriverControls {
     public final Trigger moveElevUp;
     public final Trigger moveElevDown;
 
+    public CommandXboxController controller;
+
     public DriverControls(int port) {
-        CommandXboxController controller = new CommandXboxController(port);
+        controller = new CommandXboxController(port);
         hid = controller.getHID();
 
         driveX = () -> -controller.getLeftY();
         driveY = () -> -controller.getLeftX();
         driveRotation = () -> -controller.getRightX();
 
-        zeroDriveOrientation = controller.start();
+        zeroDriveOrientation = controller.povLeft();
 
         intakeTipped = controller.leftTrigger();
+        intakeUp = controller.leftBumper();
+
         drop = controller.rightTrigger();
 
         zeroElevator = controller.x();

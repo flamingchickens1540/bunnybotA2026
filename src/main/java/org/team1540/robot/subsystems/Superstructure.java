@@ -24,15 +24,18 @@ public class Superstructure extends SubsystemBase {
      * Preset end-effector targets: position in inches (x forward, y up) and wrist angle.
      */
     public enum SuperstructureState {
-        INTAKE_TIPPED(new Translation2d(18.5, 7.5), Rotation2d.fromDegrees(70)),
-        DROP_NORMAL(new Translation2d(19.5, 40), Rotation2d.fromDegrees(0));
+        INTAKE_TIPPED(new Translation2d(18.5, 7.5), Rotation2d.fromDegrees(70), true),
+        DROP_NORMAL(new Translation2d(19.5, 40), Rotation2d.fromDegrees(0), false),
+        INTAKE_UP(new Translation2d(19.5, 14.5), Rotation2d.fromDegrees(180), false);
 
         private final Translation2d translation;
         private final Rotation2d writRotation;
+        private final boolean intakeNormal;
 
-        SuperstructureState(Translation2d translation2d, Rotation2d writRotation) {
+        SuperstructureState(Translation2d translation2d, Rotation2d writRotation, boolean intakeNormal) {
             this.translation = translation2d;
             this.writRotation = writRotation;
+            this.intakeNormal = intakeNormal;
         }
     }
 
@@ -66,7 +69,9 @@ public class Superstructure extends SubsystemBase {
      */
     public Command doThing(SuperstructureState thingy) {
         return Commands.defer(
-                () -> Commands.sequence(goTo(thingy.translation, thingy.writRotation), intake.intakeCommand()),
+                () -> Commands.sequence(
+                        goTo(thingy.translation, thingy.writRotation),
+                        (thingy.intakeNormal ? intake.intakeCommand() : intake.outtakeCommand())),
                 Set.of(elevator, arm, wrist, intake));
     }
 
@@ -80,6 +85,9 @@ public class Superstructure extends SubsystemBase {
     public Command goTo(Translation2d posTo, Rotation2d wristPos) {
         return Commands.defer(
                 () -> {
+                    if (wristPos == null) {
+                        return null;
+                    }
                     if (posTo.getX() > 19.5 || posTo.getX() < 9.5 || posTo.getY() < 3 || posTo.getY() > 60) {
                         IK_OUT_RANGE.set(true);
                         return Commands.none();
@@ -105,14 +113,14 @@ public class Superstructure extends SubsystemBase {
                 Set.of(elevator, arm, wrist));
     }
 
-    @AutoLogOutput(key = "Superstructure/IK")
-    private Translation2d calculateIK() {
-        Translation2d ik = new Translation2d();
-        ik = ik.plus(new Translation2d(9.5, Units.metersToInches(elevator.getPosition()) + 10));
-        ik = ik.plus(new Translation2d(
-                Math.cos(arm.getPosition().getRadians()) * 10,
-                Math.sin(arm.getPosition().getRadians()) * 10));
-        ik = ik.times(0.0254);
-        return ik;
-    }
+    //    @AutoLogOutput(key = "Superstructure/IK")
+    //    private Translation2d calculateIK() {
+    //        Translation2d ik = new Translation2d();
+    //        ik = ik.plus(new Translation2d(9.5, Units.metersToInches(elevator.getPosition()) + 10));
+    //        ik = ik.plus(new Translation2d(
+    //                Math.cos(arm.getPosition().getRadians()) * 10,
+    //                Math.sin(arm.getPosition().getRadians()) * 10));
+    //        ik = ik.times(0.0254);
+    //        return ik;
+    //    }
 }

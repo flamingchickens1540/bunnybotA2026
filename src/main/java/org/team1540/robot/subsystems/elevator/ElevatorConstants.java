@@ -13,13 +13,14 @@ public class ElevatorConstants {
     public static final double MIN_HEIGHT_METERS = 0;
     public static final double MAX_HEIGHT_METERS = 1;
 
-    // Gains calculated for a 15 lb carriage, 2x Kraken X60 (FOC), 3:1, 47.75 mm drum. Units are volts per meter.
-    public static double KP = 40;
+    // Gains for a ~15 lb carriage counterbalanced by a constant force spring, 2x Kraken X60 (FOC), 3:1,
+    // 47.75 mm drum. Units are volts per meter. kG is ~0 because the spring carries the weight.
+    public static double KP = 80;
     public static double KI = 0;
-    public static double KD = 0.5;
-    public static double KG = 0.35;
+    public static double KD = 1.5;
+    public static double KG = 0.0;
     public static double KV = 2.5;
-    public static double KS = 0.15;
+    public static double KS = 0.2;
     public static double KA = 0.04;
     public static final double CRUISE_VELOCITY_MPS = 1.0;
     public static final double MAXIMUM_ACCELERATION_MPS2 = 2.0;

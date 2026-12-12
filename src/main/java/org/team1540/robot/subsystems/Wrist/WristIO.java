@@ -7,7 +7,7 @@ import org.littletonrobotics.junction.AutoLog;
 public interface WristIO {
     @AutoLog
     class WristIOInputs {
-        public boolean wristConnected;
+        public boolean wristConnected = ;
         public Rotation2d wristPosition;
         public double wristMotorVelocityRPS;
         public double wristMotorAppliedVolts;
