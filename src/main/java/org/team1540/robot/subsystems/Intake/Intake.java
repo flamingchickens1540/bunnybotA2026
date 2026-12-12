@@ -4,12 +4,14 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.util.LoggedTracer;
 
 /** Single-motor roller intake run at fixed voltages. */
 public class Intake extends SubsystemBase {
     private static boolean hasInstance = false;
     private final IntakeIO io;
+    private IntakeIOInputsAutoLogged inputs = new IntakeIOInputsAutoLogged();
     private final Alert alertIntakeDisconnected = new Alert("Intake disconnected", Alert.AlertType.kError);
 
     private Intake(IntakeIO intakeIO) {
@@ -21,6 +23,11 @@ public class Intake extends SubsystemBase {
     @Override
     public void periodic() {
         LoggedTracer.reset();
+        io.updateInputs(inputs);
+        Logger.processInputs("Intake", inputs);
+
+        alertIntakeDisconnected.set(!inputs.intakeConnected);
+
         LoggedTracer.record("Intake");
     }
 
@@ -41,7 +48,16 @@ public class Intake extends SubsystemBase {
 
     /** Outtakes while scheduled, then stops. */
     public Command outtakeCommand() {
-        return Commands.startEnd(this::outtake, this::stop, this);
+        return Commands.startEnd(this::outtake, this::holdConeInverse, this);
+    }
+
+    public Command holdConeInverse() {
+        return Commands.run(
+                () -> {
+
+                    io.setIntakeVoltage(6);
+                },
+                this);
     }
 
     /** Stops the rollers. */

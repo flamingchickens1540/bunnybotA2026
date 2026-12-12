@@ -24,7 +24,7 @@ public class Superstructure extends SubsystemBase {
      * Preset end-effector targets: position in inches (x forward, y up) and wrist angle.
      */
     public enum SuperstructureState {
-        INTAKE_TIPPED(new Translation2d(18.5, 7.5), Rotation2d.fromDegrees(70), true),
+        INTAKE_TIPPED(new Translation2d(18.5, 7.5), Rotation2d.fromDegrees(75), true),
         DROP_NORMAL(new Translation2d(19.5, 40), Rotation2d.fromDegrees(0), false),
         INTAKE_UP(new Translation2d(19.5, 14.5), Rotation2d.fromDegrees(180), false);
 
