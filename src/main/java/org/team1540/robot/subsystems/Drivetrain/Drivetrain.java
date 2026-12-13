@@ -353,7 +353,7 @@ public class Drivetrain extends SubsystemBase {
                 new GyroIO() {}, new ModuleIO() {}, new ModuleIO() {}, new ModuleIO() {}, new ModuleIO() {});
     }
 
-    //values need to be changed
+    // values need to be changed
     private static final LoggedTunableNumber autoAlignLinearSpeedFactor =
             new LoggedTunableNumber("AutoAlign/LinearSpeedFactor", 0.6);
     private static final LoggedTunableNumber autoAlignLinearAccelFactor =
@@ -367,9 +367,9 @@ public class Drivetrain extends SubsystemBase {
             translationKP.get(),
             translationKI.get(),
             translationKD.get(),
-            headingKP.get(),
-            headingKI.get(),
-            headingKD.get(),
+            rotationKP.get(),
+            rotationKI.get(),
+            rotationKD.get(),
             MAX_LINEAR_SPEED_MPS * autoAlignLinearSpeedFactor.get(),
             MAX_LINEAR_ACCEL_MPS * autoAlignLinearAccelFactor.get(),
             MAX_ANGULAR_SPEED_RAD_PER_SEC * autoAlignRotationSpeedFactor.get(),
@@ -377,27 +377,24 @@ public class Drivetrain extends SubsystemBase {
 
     private final Debouncer atAutoAlignGoalDebounce = new Debouncer(0.1, Debouncer.DebounceType.kRising);
 
-
-
-    //tolerence set to 0.03 m and 1.0 degrees, can change
+    // tolerence set to 0.03 m and 1.0 degrees, can change
 
     @AutoLogOutput(key = "AutoAlign/AtGoal")
     public boolean atAutoAlignGoal() {
         return atAutoAlignGoalDebounce.calculate(autoAlignController.atGoal(0.03, Rotation2d.fromDegrees(1.0)));
     }
 
-    public Command driveToPoseCommand(
-            Supplier<Pose2d> goalPose, Supplier<Pose2d> poseEstimateSource) {
+    public Command driveToPoseCommand(Supplier<Pose2d> goalPose, Supplier<Pose2d> poseEstimateSource) {
         return Commands.startRun(
                         () -> {
-                          autoAlignController.setGoal(goalPose);
+                            autoAlignController.setGoal(goalPose);
                             isAutoAligning = true;
                         },
                         () -> runVelocity(autoAlignController.calculate(
-                                        poseEstimateSource.get(),
-                                        RobotState.getInstance().getRobotVelocity())),
+                                poseEstimateSource.get(),
+                                RobotState.getInstance().getRobotVelocity())),
                         this)
-                .until(()->atAutoAlignGoal())
+                .until(this::atAutoAlignGoal)
                 .finallyDo(() -> {
                     isAutoAligning = false;
                     stop();

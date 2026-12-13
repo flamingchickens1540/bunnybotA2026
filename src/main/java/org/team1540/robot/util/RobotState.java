@@ -14,8 +14,6 @@ import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.commands.AutoAlignCommands;
 import org.team1540.robot.subsystems.Drivetrain.DrivetrainConstants;
 
-import java.util.Optional;
-
 public class RobotState {
     private static RobotState instance = null;
 
@@ -53,7 +51,7 @@ public class RobotState {
         field.setRobotPose(getEstimatedPose());
     }
 
-    public Pose2d getPoseWhileAligning(AutoAlignCommands.ScoringTagLocation tagLocation){
+    public Pose2d getPoseWhileAligning(AutoAlignCommands.ScoringTagLocation tagLocation) {
         /*
         finish this
 
@@ -64,7 +62,7 @@ public class RobotState {
         double vision
 
         */
-        return new Pose2d(Translation2d.kZero,Rotation2d.kZero);
+        return new Pose2d(Translation2d.kZero, Rotation2d.kZero);
     }
 
     @AutoLogOutput(key = "Odometry/EstimatedPose")

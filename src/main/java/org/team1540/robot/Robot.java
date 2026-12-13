@@ -11,6 +11,7 @@ import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+import org.team1540.robot.MechanisimVisulizer.MechanismVisualizer;
 
 /**
  * The VM is configured to automatically run this class, and to call the functions corresponding to
@@ -20,7 +21,8 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
  */
 public class Robot extends LoggedRobot {
     private Command autonomousCommand;
-    private RobotContainer robotContainer;
+    private final RobotContainer robotContainer;
+    private MechanismVisualizer mechanismVisualizer;
 
     public Robot() {
         super(Constants.LOOP_PERIOD_SECS);
@@ -54,6 +56,7 @@ public class Robot extends LoggedRobot {
             case SIM:
                 // Running a physics simulator, log to NT
                 Logger.addDataReceiver(new NT4Publisher());
+                mechanismVisualizer = new MechanismVisualizer();
                 break;
 
             case REPLAY:
@@ -91,7 +94,7 @@ public class Robot extends LoggedRobot {
         CommandScheduler.getInstance().run();
 
         // Return to normal thread priority
-        Threads.setCurrentThreadPriority(false, 10);
+        if (Constants.CURRENT_MODE.equals(Constants.Mode.SIM)) mechanismVisualizer.update();
     }
 
     /** This function is called once when the robot is disabled. */
