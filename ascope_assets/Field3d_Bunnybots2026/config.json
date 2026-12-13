@@ -1,0 +1,36 @@
+{
+  "name": "bunnybots field 2026",
+  "isFTC": false,
+  "coordinateSystem": "wall-blue",
+  "rotations": {"axis": "x",
+    "degrees": 180},
+  "widthInches": 658.328,
+  "heightInches": 319.5,
+  "defaultOrigin": "auto",
+  "driverStations": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ]
+  ]
+}
