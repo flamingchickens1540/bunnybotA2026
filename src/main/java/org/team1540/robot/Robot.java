@@ -12,10 +12,18 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
+/**
+ * Top-level robot class. Sets up AdvantageKit logging, then hands off to {@link RobotContainer}.
+ * Runs the command scheduler every loop and starts and cancels the autonomous command.
+ */
 public class Robot extends LoggedRobot {
     private Command autonomousCommand;
     private RobotContainer robotContainer;
 
+    /**
+     * Records build metadata, starts the logger with receivers for the current {@link Constants.Mode},
+     * and creates the {@link RobotContainer}. Also starts the CANBridge server in tuning mode.
+     */
     public Robot() {
         super(Constants.LOOP_PERIOD_SECS);
 
@@ -64,6 +72,7 @@ public class Robot extends LoggedRobot {
     }
 
     @Override
+    /** Runs the command scheduler at raised thread priority to keep loop timing steady. */
     public void robotPeriodic() {
         Threads.setCurrentThreadPriority(true, 99);
         CommandScheduler.getInstance().run();
@@ -78,6 +87,7 @@ public class Robot extends LoggedRobot {
     public void disabledPeriodic() {}
 
     @Override
+    /** Schedules the autonomous command from {@link RobotContainer#getAutonomousCommand()}. */
     public void autonomousInit() {
         autonomousCommand = robotContainer.getAutonomousCommand();
 
@@ -93,6 +103,7 @@ public class Robot extends LoggedRobot {
     public void autonomousPeriodic() {}
 
     @Override
+    /** Cancels the autonomous command so it does not keep running in teleop. */
     public void teleopInit() {
         if (autonomousCommand != null) {
             autonomousCommand.cancel();

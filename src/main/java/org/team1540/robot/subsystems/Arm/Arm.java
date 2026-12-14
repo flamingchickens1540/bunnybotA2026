@@ -12,7 +12,14 @@ import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.util.LoggedTracer;
 import org.team1540.robot.util.LoggedTunableNumber;
 
-/** Single-motor pivoting arm driven by Motion Magic, with tunable gains and a hard-stop zeroing routine. */
+/**
+ * Pivoting arm mounted on the elevator carriage, driven by one TalonFX with Motion Magic. Angles
+ * are measured from horizontal, positive up.
+ *
+ * <p>There is no absolute encoder, so run {@link #performZeroingSequence()} (or
+ * {@link org.team1540.robot.subsystems.Superstructure#zeroAll()}) after every power-on. Gains can be
+ * changed live under "Tuning/Arm" when tuning mode is on. Only one instance may exist.
+ */
 public class Arm extends SubsystemBase {
     private static boolean hasInstance = false;
 
@@ -38,6 +45,7 @@ public class Arm extends SubsystemBase {
         io = armIO;
     }
 
+    /** Reads and logs sensors, pushes any changed tunable gains to the motor, and updates alerts. */
     @Override
     public void periodic() {
         LoggedTracer.reset();
@@ -52,12 +60,12 @@ public class Arm extends SubsystemBase {
         LoggedTracer.record("Arm");
     }
 
-    /** Holds the arm at its current setpoint. */
+    /** Keeps driving the arm toward its current setpoint. Same as {@link #moveToSetpoint()}. */
     public void holdPosition() {
         moveToSetpoint();
     }
 
-    /** Commands the motor toward the stored setpoint. */
+    /** Sends the stored setpoint to the motor controller. */
     public void moveToSetpoint() {
         io.moveToPosition(setpoint);
     }
@@ -72,7 +80,7 @@ public class Arm extends SubsystemBase {
         io.setBrakeMode(isBrakeMode);
     }
 
-    /** @return true if the arm is within tolerance of its setpoint */
+    /** @return true if the arm is within {@code ARM_ERROR_TOLERANCE} of its setpoint */
     @AutoLogOutput(key = "Arm/AtSetpoint")
     public boolean isAtSetpoint() {
         return MathUtil.isNear(
@@ -85,7 +93,10 @@ public class Arm extends SubsystemBase {
         return setpoint;
     }
 
-    /** @return estimated seconds to reach the current setpoint, or 0 if already there */
+    /**
+     * @return estimated seconds to reach the current setpoint using the Motion Magic limits, or 0 if
+     *     already there
+     */
     @AutoLogOutput(key = "Arm/TimeToSetpoint")
     public double timeToSetpoint() {
         return isAtSetpoint() ? 0 : timeToSetpoint(getSetpoint());
@@ -104,7 +115,8 @@ public class Arm extends SubsystemBase {
     }
 
     /**
-     * Moves to an absolute angle (clamped to limits); ends at the setpoint.
+     * Moves to an angle, clamped to {@code ARM_MIN_ANGLE} and {@code ARM_MAX_ANGLE}. Ends once the
+     * arm is at the setpoint, and the motor controller keeps holding it there afterwards.
      *
      * @param position target angle
      */
@@ -122,7 +134,8 @@ public class Arm extends SubsystemBase {
     }
 
     /**
-     * Moves by an offset from the current setpoint (clamped to limits); ends at the setpoint.
+     * Moves by an offset from the current setpoint (not the measured angle), clamped to the limits.
+     * Ends once the setpoint is reached.
      *
      * @param amount angle to add to the setpoint
      */
@@ -137,12 +150,24 @@ public class Arm extends SubsystemBase {
                 .until(this::isAtSetpoint);
     }
 
-    /** @param position angle to set the encoder to */
+    /**
+     * Tells the encoder it is at {@code position} without moving. Has no requirements, so it can run
+     * inside other commands.
+     *
+     * @param position angle to set the encoder to
+     */
     public Command zeroMotorPosition(Rotation2d position) {
         return Commands.runOnce(() -> io.zeroToPosition(position));
     }
 
-    /** Drives into the hard stop until it stalls, then resets the encoder to the known hard-stop angle. */
+    /**
+     * Finds the arm's position from its upper hard stop. Turns off soft limits, drives up at 2 V until
+     * stator current passes 40 A, then sets the encoder to {@code ZERO_ACTUAL_VALUE}. The motor is
+     * stopped and soft limits come back on even if the command is interrupted.
+     *
+     * <p>Note: the setpoint is set to 0° afterwards, but nothing moves there until another command
+     * runs.
+     */
     public Command performZeroingSequence() {
         return Commands.runOnce(
                         () -> {
@@ -163,17 +188,17 @@ public class Arm extends SubsystemBase {
                 });
     }
 
-    /** @return an arm backed by real TalonFX hardware */
+    /** @return an arm using the real TalonFX */
     public static Arm createReal() {
         return new Arm(new ArmIOTalonFX());
     }
 
-    /** @return an arm with no-op IO */
+    /** @return an arm with no hardware, for running without one */
     public static Arm createDummy() {
         return new Arm(new ArmIO() {});
     }
 
-    /** @return an arm for simulation (currently no-op IO) */
+    /** @return an arm for simulation. No physics yet, so it behaves like the dummy. */
     public static Arm createSim() {
         return new Arm(new ArmIO() {});
     }

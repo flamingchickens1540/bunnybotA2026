@@ -10,6 +10,13 @@ import org.team1540.robot.FieldConstants;
 import org.team1540.robot.RobotState;
 import org.team1540.robot.util.LoggedTracer;
 
+/**
+ * Reads AprilTag pose estimates from every camera and sends them to {@link RobotState}, which decides
+ * whether to use them. Logs accepted poses, rejected poses, and tags seen.
+ *
+ * <p>Not created in RobotContainer yet. Note that the factory methods are instance methods, so they
+ * cannot be called until they are made static.
+ */
 public class Vision extends SubsystemBase {
     VisionIO[] cameraIOs;
     VisionIOInputsAutoLogged[] cameraInputs;
@@ -33,6 +40,7 @@ public class Vision extends SubsystemBase {
         }
     }
 
+    /** Updates every camera and forwards its pose estimates to {@link RobotState}. */
     @Override
     public void periodic() {
 
@@ -84,8 +92,7 @@ public class Vision extends SubsystemBase {
         LoggedTracer.record("Vision");
     }
 
-    // Creating various visions
-
+    /** @return vision using the left, right, and back PhotonVision cameras */
     public Vision createVisionReal() {
         return new Vision(new VisionIOPhoton[] {
             new VisionIOPhoton(VisionConstants.L_CAMERA_NAME, VisionConstants.L_CAMERA_TRANSFORM),
@@ -94,6 +101,7 @@ public class Vision extends SubsystemBase {
         });
     }
 
+    /** @return vision for simulation. Cameras report nothing yet. */
     public Vision createVisionSim() {
         return new Vision(new VisionIOSim[] {
             new VisionIOSim(VisionConstants.L_CAMERA_NAME, VisionConstants.L_CAMERA_TRANSFORM),
@@ -102,6 +110,7 @@ public class Vision extends SubsystemBase {
         });
     }
 
+    /** @return vision with no cameras attached */
     public Vision createVisionDummy() {
         return new Vision(new VisionIO[] {
             new VisionIO(VisionConstants.L_CAMERA_NAME) {},

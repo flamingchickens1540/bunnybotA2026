@@ -32,7 +32,9 @@ public class TunerConstants {
     // When using closed-loop control, the drive motor uses the control
     // output type specified by SwerveModuleConstants.DriveMotorClosedLoopOutput
     private static final Slot0Configs driveGains =
-            new Slot0Configs().withKP(0.1).withKI(0).withKD(0).withKS(0).withKV(0.124);
+            // Gains are in WHEEL rotations (ModuleHWConfigs sets SensorToMechanismRatio = drive gear ratio),
+            // so Tuner X's motor-rotation defaults (kP 0.1, kV 0.124) are scaled by the 6.027 gear ratio.
+            new Slot0Configs().withKP(0.6).withKI(0).withKD(0).withKS(0).withKV(0.747);
 
     // The closed-loop output type to use for the steer motors;
     // This affects the PID/FF gains for the steer motors

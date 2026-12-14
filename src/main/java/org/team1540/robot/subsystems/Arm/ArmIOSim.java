@@ -1,6 +1,6 @@
 package org.team1540.robot.subsystems.Arm;
 
-/** Placeholder simulation IO for the arm. */
+/** Simulation IO for the arm. Empty for now: every call does nothing. */
 public class ArmIOSim implements ArmIO {
     public ArmIOSim() {}
 }

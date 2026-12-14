@@ -11,7 +11,12 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import org.littletonrobotics.junction.Logger;
 
+/**
+ * One swerve module: a drive motor, a steer motor, and a steer encoder. Converts between wheel
+ * units (meters) and motor units (radians) and raises alerts when hardware disconnects.
+ */
 public class Module {
+    /** Where the module sits on the robot. {@code index} is its slot in module arrays. */
     public enum MountPosition {
         FL(0),
         FR(1),
@@ -35,6 +40,11 @@ public class Module {
     private final Alert turnEncoderDisconnectedAlert;
     private SwerveModulePosition[] odometryPositions = new SwerveModulePosition[] {};
 
+    /**
+     * @param io hardware layer for this module
+     * @param mountPosition where the module is on the robot, used in log keys and alerts
+     * @param constants module constants from TunerConstants (wheel radius and so on)
+     */
     public Module(
             ModuleIO io,
             MountPosition mountPosition,
@@ -50,6 +60,10 @@ public class Module {
                 new Alert("Disconnected steer encoder on " + mountPosition + " module.", AlertType.kWarning);
     }
 
+    /**
+     * Reads and logs sensors and converts this loop's odometry samples to module positions. Called by
+     * {@link Drivetrain#periodic()} while it holds the odometry lock.
+     */
     public void periodic() {
         io.updateInputs(inputs);
         Logger.processInputs("Drivetrain/" + mountPosition + "Module", inputs);
@@ -69,7 +83,10 @@ public class Module {
         turnEncoderDisconnectedAlert.set(!inputs.turnEncoderConnected);
     }
 
-    /** Runs the module with the specified setpoint state. Mutates the state to optimize it. */
+    /**
+     * Drives the module toward a target speed and angle. The state is changed in place: it is flipped
+     * if that means less steering, and speed is scaled down while the module is still turning.
+     */
     public void runSetpoint(SwerveModuleState state) {
         // Optimize velocity setpoint
         state.optimize(getTurnAngle());
@@ -80,7 +97,7 @@ public class Module {
         io.setTurnPosition(state.angle);
     }
 
-    /** Runs the module with the specified output while controlling to zero degrees. */
+    /** Points the module forward and runs the drive motor open-loop, for characterization. */
     public void runCharacterization(double output) {
         io.setDriveOpenLoop(output);
         io.setTurnPosition(Rotation2d.kZero);
@@ -127,7 +144,7 @@ public class Module {
         return inputs.odometryTimestamps;
     }
 
-    /** Returns the module position in radians. */
+    /** Returns the drive position in radians, for wheel radius characterization. */
     public double getWheelRadiusCharacterizationPosition() {
         return inputs.drivePositionRads;
     }
@@ -137,7 +154,7 @@ public class Module {
         return Units.radiansToRotations(inputs.driveVelocityRadPerSec);
     }
 
-    /** Sets the neutral mode of all motors. */
+    /** Sets brake (true) or coast (false) on both motors. */
     public void setBrakeMode(boolean enabled) {
         io.setBrakeMode(enabled);
     }

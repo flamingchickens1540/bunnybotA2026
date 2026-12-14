@@ -11,6 +11,10 @@ import org.team1540.robot.Constants;
 // NOTE this file is available at:
 // https://github.com/Mechanical-Advantage/RobotCode2025Public/blob/main/src/main/java/org/littletonrobotics/frc2025/util/LoggedTunableNumber.java
 
+/**
+ * A number that can be changed from the dashboard under "/Tuning" while tuning mode is on. With
+ * tuning mode off it always returns its default, so values cannot change during a match.
+ */
 public class LoggedTunableNumber implements DoubleSupplier {
     private static final String tableKey = "/Tuning";
 
@@ -20,15 +24,21 @@ public class LoggedTunableNumber implements DoubleSupplier {
     private LoggedNetworkNumber dashboardNumber;
     private final Map<Integer, Double> lastHasChangedValues = new HashMap<>();
 
+    /** Creates a tunable number with no default. Call {@link #initDefault} before use. */
     public LoggedTunableNumber(String dashboardKey) {
         this.key = tableKey + "/" + dashboardKey;
     }
 
+    /**
+     * @param dashboardKey name under "/Tuning"
+     * @param defaultValue starting value, and the value used when tuning is off
+     */
     public LoggedTunableNumber(String dashboardKey, double defaultValue) {
         this(dashboardKey);
         initDefault(defaultValue);
     }
 
+    /** Sets the default value. Only the first call has an effect. */
     public void initDefault(double defaultValue) {
         if (!hasDefault) {
             hasDefault = true;
@@ -39,6 +49,7 @@ public class LoggedTunableNumber implements DoubleSupplier {
         }
     }
 
+    /** @return the dashboard value in tuning mode, otherwise the default (0 if none set) */
     public double get() {
         if (!hasDefault) {
             return 0.0;
@@ -47,6 +58,11 @@ public class LoggedTunableNumber implements DoubleSupplier {
         }
     }
 
+    /**
+     * @param id a key for the caller, usually {@code hashCode()}, so several callers can track changes
+     *     separately
+     * @return true if the value changed since this caller last checked (and on the first check)
+     */
     public boolean hasChanged(int id) {
         double currentValue = get();
         Double lastValue = lastHasChangedValues.get(id);
@@ -58,6 +74,7 @@ public class LoggedTunableNumber implements DoubleSupplier {
         return false;
     }
 
+    /** Runs {@code action} with the current values if any of the numbers changed since the last check. */
     public static void ifChanged(int id, Consumer<double[]> action, LoggedTunableNumber... tunableNumbers) {
         if (Arrays.stream(tunableNumbers).anyMatch(tunableNumber -> tunableNumber.hasChanged(id))) {
             action.accept(Arrays.stream(tunableNumbers)
@@ -66,6 +83,7 @@ public class LoggedTunableNumber implements DoubleSupplier {
         }
     }
 
+    /** Runs {@code action} if any of the numbers changed since the last check. */
     public static void ifChanged(int id, Runnable action, LoggedTunableNumber... tunableNumbers) {
         ifChanged(id, values -> action.run(), tunableNumbers);
     }

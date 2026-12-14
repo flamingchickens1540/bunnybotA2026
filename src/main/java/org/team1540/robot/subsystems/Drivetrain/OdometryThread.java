@@ -16,7 +16,8 @@ import java.util.function.DoubleSupplier;
 import org.team1540.robot.generated.TunerConstants;
 
 /**
- * Provides an interface for asynchronously reading high-frequency measurements to a set of queues.
+ * Background thread that samples drivetrain sensors at {@code ODOMETRY_FREQUENCY}, faster than the
+ * 50 Hz main loop, and puts each sample in a queue. The drivetrain drains the queues every loop.
  *
  * <p>This version is intended for Phoenix 6 devices on both the RIO and CANivore buses. When using
  * a CANivore, the thread uses the "waitForAll" blocking method to enable more consistent sampling.
@@ -34,6 +35,7 @@ public class OdometryThread extends Thread {
     private static final boolean isCANFD = TunerConstants.kCANBus.isNetworkFD();
     private static OdometryThread instance = null;
 
+    /** @return the shared thread, created on first use */
     public static OdometryThread getInstance() {
         if (instance == null) {
             instance = new OdometryThread();
@@ -46,6 +48,7 @@ public class OdometryThread extends Thread {
         setDaemon(true);
     }
 
+    /** Starts the thread, but only if at least one timestamp queue has been made. */
     @Override
     public void start() {
         if (!timestampQueues.isEmpty()) {
@@ -98,8 +101,12 @@ public class OdometryThread extends Thread {
         return queue;
     }
 
+    /**
+     * Loops forever: waits for new signal data, then adds a sample and a latency-corrected FPGA timestamp
+     * to every queue.
+     */
     @Override
-    public void run() { // what happens when you run thread.start
+    public void run() {
         while (true) {
             // Wait for updates from all signals
             signalsLock.lock();

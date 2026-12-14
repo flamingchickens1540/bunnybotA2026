@@ -9,7 +9,11 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-/** Template subsystem to copy when creating new ones. */
+/**
+ * Template to copy when adding a subsystem. Not used by the robot. A real subsystem should follow
+ * the same pattern as {@link org.team1540.robot.subsystems.Arm.Arm}: an IO interface, a TalonFX
+ * implementation, a constants class, and static createReal/createDummy factories.
+ */
 public class ExampleSubsystem extends SubsystemBase {
     ExampleIOTalonFX io = new ExampleIOTalonFX();
 

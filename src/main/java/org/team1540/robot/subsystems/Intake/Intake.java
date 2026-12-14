@@ -7,7 +7,11 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.util.LoggedTracer;
 
-/** Single-motor roller intake run at fixed voltages. */
+/**
+ * Roller intake on the wrist, run open-loop at fixed voltages from {@link IntakeConstants}. Picking
+ * up a tipped cone uses the opposite roller direction from an upright cone. There is no game-piece
+ * sensor. Only one instance may exist.
+ */
 public class Intake extends SubsystemBase {
     private static boolean hasInstance = false;
     private final IntakeIO io;
@@ -20,6 +24,7 @@ public class Intake extends SubsystemBase {
         io = intakeIO;
     }
 
+    /** Reads and logs sensors and updates the disconnect alert. */
     @Override
     public void periodic() {
         LoggedTracer.reset();
@@ -31,36 +36,63 @@ public class Intake extends SubsystemBase {
         LoggedTracer.record("Intake");
     }
 
-    /** Runs the rollers inward. */
+    /** Runs the rollers to pull in an upright cone. */
     public void intake() {
         io.setIntakeVoltage(IntakeConstants.intakeVolts);
     }
 
-    /** Runs the rollers outward. */
+    /** Runs the rollers to push out an upright cone. */
     public void outtake() {
         io.setIntakeVoltage(IntakeConstants.outtakeVolts);
     }
 
-    /** Intakes while scheduled, then stops. */
-    public Command intakeCommand() {
-        return Commands.startEnd(this::intake, this::stop, this);
+    /** Runs the rollers to pull in a tipped cone (opposite direction from upright). */
+    public void intakeTipped() {
+        io.setIntakeVoltage(IntakeConstants.tippedIntakeVolts);
     }
 
-    /** Outtakes while scheduled, then stops. */
+    /** Runs the rollers to push out a tipped cone (opposite direction from upright). */
+    public void outtakeTipped() {
+        io.setIntakeVoltage(IntakeConstants.tippedOuttakeVolts);
+    }
+
+    /** Applies a small inward voltage so an upright cone does not slip out. */
+    public void holdCone() {
+        io.setIntakeVoltage(IntakeConstants.holdVolts);
+    }
+
+    /** Applies a small inward voltage so a tipped cone does not slip out. */
+    public void holdConeTipped() {
+        io.setIntakeVoltage(IntakeConstants.tippedHoldVolts);
+    }
+
+    /** Pushes out an upright cone while scheduled, then stops the rollers. */
     public Command outtakeCommand() {
-        return Commands.startEnd(this::outtake, this::holdConeInverse, this);
+        return Commands.startEnd(this::outtake, this::stop, this);
     }
 
-    public Command holdConeInverse() {
-        return Commands.run(
-                () -> {
-
-                    io.setIntakeVoltage(6);
-                },
-                this);
+    /** Pushes out a tipped cone while scheduled, then stops the rollers. */
+    public Command outtakeTippedCommand() {
+        return Commands.startEnd(this::outtakeTipped, this::stop, this);
     }
 
-    /** Stops the rollers. */
+    /**
+     * Pulls in an upright cone while scheduled. When it ends the hold voltage stays on until another
+     * intake command runs.
+     */
+    public Command intakeHoldCommand() {
+        return Commands.startEnd(this::intake, this::holdCone, this);
+    }
+
+    /**
+     * Pulls in a tipped cone while scheduled. When it ends the tipped hold voltage stays on until
+     * another intake command runs.
+     */
+    public Command intakeTippedHoldCommand() {
+        return Commands.startEnd(this::intakeTipped, this::holdConeTipped, this);
+    }
+
+    /** Sets the rollers to 0 V. */
     public void stop() {
         io.setIntakeVoltage(0);
     }
@@ -70,22 +102,22 @@ public class Intake extends SubsystemBase {
         io.setBrakeMode(isBrakeMode);
     }
 
-    /** @return whether a cone is held (not implemented, always false) */
+    /** @return whether a cone is held. Not implemented: there is no sensor, so always false. */
     public boolean hasCone() {
         return false;
     }
 
-    /** @return an intake backed by real TalonFX hardware */
+    /** @return an intake using the real TalonFX */
     public static Intake createReal() {
         return new Intake(new IntakeIOTalonFX());
     }
 
-    /** @return an intake with no-op IO */
+    /** @return an intake with no hardware, for running without one */
     public static Intake createDummy() {
         return new Intake(new IntakeIO() {});
     }
 
-    /** @return an intake for simulation (currently no-op IO) */
+    /** @return an intake for simulation. No physics yet, so it behaves like the dummy. */
     public static Intake createSim() {
         return new Intake(new IntakeIO() {});
     }

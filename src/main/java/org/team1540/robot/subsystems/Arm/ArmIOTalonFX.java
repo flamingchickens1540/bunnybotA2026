@@ -16,7 +16,10 @@ import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.*;
 
-/** Arm IO using a single TalonFX with Motion Magic and soft limits. */
+/**
+ * Arm IO for one TalonFX. Position control runs on the motor controller with Motion Magic and
+ * cosine gravity compensation, with soft limits at the arm's min and max angles.
+ */
 class ArmIOTalonFX implements ArmIO {
     private final TalonFX armTalonFX = new TalonFX(ArmConstants.ARM_MOTOR_ID);
 
@@ -114,6 +117,7 @@ class ArmIOTalonFX implements ArmIO {
         armTalonFX.setControl(armVoltageReq.withOutput(voltage));
     }
 
+    /** Note: only updates the stored config, which is not applied to the motor until the next apply. */
     @Override
     public void setBrakeMode(boolean isBrakeMode) {
         armTalonFXconfig.MotorOutput.NeutralMode = isBrakeMode ? NeutralModeValue.Brake : NeutralModeValue.Coast;
