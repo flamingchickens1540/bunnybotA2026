@@ -353,6 +353,15 @@ public class Drivetrain extends SubsystemBase {
                 new GyroIO() {}, new ModuleIO() {}, new ModuleIO() {}, new ModuleIO() {}, new ModuleIO() {});
     }
 
+    public static Drivetrain createSim() {
+        return new Drivetrain(
+                new GyroIO() {},
+                new ModuleIOSim(TunerConstants.FrontLeft),
+                new ModuleIOSim(TunerConstants.FrontRight),
+                new ModuleIOSim(TunerConstants.BackLeft),
+                new ModuleIOSim(TunerConstants.BackRight));
+    }
+
     // values need to be changed
     private static final LoggedTunableNumber autoAlignLinearSpeedFactor =
             new LoggedTunableNumber("AutoAlign/LinearSpeedFactor", 0.6);

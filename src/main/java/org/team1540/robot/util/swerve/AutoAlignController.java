@@ -1,5 +1,7 @@
 package org.team1540.robot.util.swerve;
 
+import static org.team1540.robot.commands.AutoAlignCommands.driveAlignTolerance;
+
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -86,6 +88,10 @@ public class AutoAlignController {
                 + headingController.getSetpoint().velocity;
         headingError =
                 Math.abs(currentPose.getRotation().minus(goalPose.getRotation()).getRadians());
+
+        if (distance < driveAlignTolerance.getAsDouble()) {
+            return new ChassisSpeeds(0, 0, 0);
+        }
 
         return ChassisSpeeds.fromFieldRelativeSpeeds(
                 translationVelocity.getX(), translationVelocity.getY(), headingVelocity, currentPose.getRotation());

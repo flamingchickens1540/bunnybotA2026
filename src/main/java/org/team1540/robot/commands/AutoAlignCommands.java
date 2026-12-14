@@ -16,7 +16,7 @@ import org.team1540.robot.util.LoggedTunableNumber;
 import org.team1540.robot.util.RobotState;
 
 public class AutoAlignCommands {
-    public static double APRILTAG_TO_CONE_CENTER_DISTANCE;
+    public static double APRILTAG_TO_CONE_CENTER_DISTANCE = Units.inchesToMeters(7.5);
 
     public static ArrayList<ScoringTagLocation> scoringTagLocations = new ArrayList<>(List.of(
             new ScoringTagLocation(1),
@@ -85,17 +85,19 @@ public class AutoAlignCommands {
             if (tagPose3d.isEmpty()) {
                 DriverStation.reportWarning("Scoring Tag " + tagID + " not found on AprilTag map", false);
             } else {
-                scoringPose = tagPose3d.get().toPose2d();
-                scoringPose.transformBy(scoringOffset);
+                scoringPose = tagPose3d.get().toPose2d().transformBy(scoringOffset);
             }
         }
     }
+
+    public static final LoggedTunableNumber driveAlignTolerance =
+            new LoggedTunableNumber("AutoAlign/DriveTolerance", 0.1);
 
     private static final LoggedTunableNumber stationAvoidanceLookaheadDeg =
             new LoggedTunableNumber("AutoAlign/StationAvoidanceLookaheadDeg", 10);
     public static final LoggedTunableNumber stationAvoidanceRadiusMeters = new LoggedTunableNumber(
             "AutoAlign/targetAvoidanceRadiusMetrs",
-            APRILTAG_TO_CONE_CENTER_DISTANCE * Math.pow(2, 1 / 2) + DRIVEBASE_RADIUS + 0.5);
+            APRILTAG_TO_CONE_CENTER_DISTANCE * Math.pow(2, 1 / 2) + DRIVEBASE_RADIUS + 0.2);
 
     private boolean doesntHitStation(Pose2d robotPose, ScoringTagLocation tag) {
         double distanceToCone = robotPose.getTranslation().getDistance(tag.coneCenter.getTranslation())
@@ -139,7 +141,7 @@ public class AutoAlignCommands {
                     robotPose.getRotation());
         }
 
-        Rotation2d lookahead = new Rotation2d(Math.toDegrees(stationAvoidanceLookaheadDeg.getAsDouble()));
+        Rotation2d lookahead = Rotation2d.fromDegrees(stationAvoidanceLookaheadDeg.getAsDouble());
 
         Pose2d waypointCCW = new Pose2d(
                 tag.coneCenter
@@ -162,8 +164,6 @@ public class AutoAlignCommands {
     public static final double MINI_FIELD_LENGTH_INCHES = 120;
     public static final double MINI_FIELD_WIDTH_INCHES = 96;
 
-    private static ArrayList<Pose2d> pickupPoses = new ArrayList<>();
-
     private static Pose2d corner1 = new Pose2d(
             FieldConstants.aprilTagLayout.getFieldLength() / 2
                     - Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2 + CONE_WIDTH_INCHES / 2),
@@ -182,10 +182,11 @@ public class AutoAlignCommands {
             0, Units.inchesToMeters(MINI_FIELD_WIDTH_INCHES + CONE_WIDTH_INCHES), Rotation2d.kCCW_90deg));
 
     private static Pose2d getPickupDriveTarget(Pose2d robotPose) {
+        ArrayList<Pose2d> pickupPoses = new ArrayList<>();
         ArrayList<Pose2d> corners = new ArrayList<>(List.of(corner1, corner2, corner3, corner4));
 
         int NUMBER_OF_CONES;
-        for (Pose2d pose : pickupPoses) {
+        for (Pose2d pose : corners) {
             AllianceFlipUtil.apply(pose);
         }
 
@@ -204,38 +205,49 @@ public class AutoAlignCommands {
             NUMBER_OF_CONES = 13;
         }
 
+        Rotation2d direction = nearestSideMidpoint
+                .getTranslation()
+                .minus(nearestSideCorner.getTranslation())
+                .getAngle()
+                .minus(nearestSideCorner.getRotation());
+
         if (nearestSideCorner.equals(corner1) || nearestSideCorner.equals(corner2)) {
             for (int i = 0; i <= NUMBER_OF_CONES; i += 2) {
                 pickupPoses.add(nearestSideCorner.transformBy(new Transform2d(
-                        new Translation2d(
-                                i * CONE_WIDTH_INCHES,
-                                nearestSideCorner
-                                        .relativeTo(nearestSideMidpoint)
-                                        .getRotation()),
-                        Rotation2d.kZero)));
+                        new Translation2d(i * Units.inchesToMeters(CONE_WIDTH_INCHES), direction), Rotation2d.kZero)));
             }
         } else {
             for (int i = 1; i <= NUMBER_OF_CONES; i += 2) {
                 pickupPoses.add(nearestSideCorner.transformBy(new Transform2d(
-                        new Translation2d(
-                                i * CONE_WIDTH_INCHES,
-                                nearestSideCorner
-                                        .relativeTo(nearestSideMidpoint)
-                                        .getRotation()),
-                        Rotation2d.kZero)));
+                        new Translation2d(i * Units.inchesToMeters(CONE_WIDTH_INCHES), direction), Rotation2d.kZero)));
             }
+        }
+
+        if (robotPose
+                        .getTranslation()
+                        .getDistance(robotPose.nearest(pickupPoses).getTranslation())
+                < driveAlignTolerance.getAsDouble()) {
+            return robotPose;
         }
 
         return robotPose.nearest(pickupPoses);
     }
 
     public static Command alignToScorePose(ScoringTagLocation tag, Drivetrain drivetrain) {
+        //        return drivetrain.driveToPoseCommand(
+        //                () -> {
+        //                    Pose2d poseEstimate = RobotState.getInstance().getPoseWhileAligning(tag);
+        //                    Pose2d target = getAlignDriveTarget(poseEstimate, tag);
+        //                    Logger.recordOutput("AutoAlign/DriveTarget", target);
+        //                    return target;
+        //                },
+        //                () -> RobotState.getInstance().getEstimatedPose());
+
         return drivetrain.driveToPoseCommand(
                 () -> {
-                    Pose2d poseEstimate = RobotState.getInstance().getPoseWhileAligning(tag);
-                    Pose2d target = getAlignDriveTarget(poseEstimate, tag);
-                    Logger.recordOutput("AutoAlign/DriveTarget", target);
-                    return target;
+                    Logger.recordOutput("AutoAlign/SelectedTagID", tag.tagID);
+                    Logger.recordOutput("AutoAlign/DriveTarget", tag.scoringPose);
+                    return tag.scoringPose;
                 },
                 () -> RobotState.getInstance().getEstimatedPose());
     }
@@ -243,7 +255,8 @@ public class AutoAlignCommands {
     public static Command alignToPickupPose(Drivetrain drivetrain) {
         return drivetrain.driveToPoseCommand(
                 () -> {
-                    Pose2d target = RobotState.getInstance().getEstimatedPose().nearest(pickupPoses);
+                    Pose2d poseEstimate = RobotState.getInstance().getEstimatedPose();
+                    Pose2d target = getPickupDriveTarget(poseEstimate);
                     Logger.recordOutput("AutoAlign/DriveTarget", target);
                     return target;
                 },

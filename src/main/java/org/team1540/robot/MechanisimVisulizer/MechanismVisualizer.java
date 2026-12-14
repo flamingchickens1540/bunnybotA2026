@@ -16,6 +16,7 @@ package org.team1540.robot.MechanisimVisulizer;
  * model_3.glb -> the part that rotates around the main carriage basically the part moved by the arm
  * model_2.glb -> the part that rotates around the arm the part moved by the wrist
  */
+import com.ctre.phoenix6.swerve.SwerveRequest;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.geometry.*;
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -26,6 +27,9 @@ import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import org.littletonrobotics.junction.Logger;
+import org.team1540.robot.commands.AutoScoreCommands;
+import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
+import org.team1540.robot.util.RobotState;
 
 public class MechanismVisualizer {
     // 18lb total carriage
@@ -83,42 +87,55 @@ public class MechanismVisualizer {
     ProfiledPIDController wristPIDController =
             new ProfiledPIDController(1, 0, 0, new TrapezoidProfile.Constraints(5, 5000));
 
-    public MechanismVisualizer() {
+    private final Drivetrain drivetrain;
+
+    public MechanismVisualizer(Drivetrain drivetrain) {
+        this.drivetrain = drivetrain;
         configureBindings();
         armPIDController.setGoal(Math.PI);
     }
 
+    private final SwerveRequest.FieldCentric simDrive = new SwerveRequest.FieldCentric();
+
     public void configureBindings() {
         // this part of the code configures the bindings for moving around with wasd
+        //
+        //        MechanismVisualizerZero.forward.whileTrue(Commands.run(() -> {
+        //            robotPos = new Pose3d(
+        //                    robotPos.getX() + MechanismVisualizerConstants.drivetrainspeedMPT,
+        //                    robotPos.getY(),
+        //                    robotPos.getZ(),
+        //                    robotPos.getRotation());
+        //        }));
+        //        MechanismVisualizerZero.backward.whileTrue(Commands.run(() -> {
+        //            robotPos = new Pose3d(
+        //                    robotPos.getX() - MechanismVisualizerConstants.drivetrainspeedMPT,
+        //                    robotPos.getY(),
+        //                    robotPos.getZ(),
+        //                    robotPos.getRotation());
+        //        }));
+        //        MechanismVisualizerZero.left.whileTrue(Commands.run(() -> {
+        //            robotPos = new Pose3d(
+        //                    robotPos.getX(),
+        //                    robotPos.getY() + MechanismVisualizerConstants.drivetrainspeedMPT,
+        //                    robotPos.getZ(),
+        //                    robotPos.getRotation());
+        //        }));
+        //        MechanismVisualizerZero.right.whileTrue(Commands.run(() -> {
+        //            robotPos = new Pose3d(
+        //                    robotPos.getX(),
+        //                    robotPos.getY() - MechanismVisualizerConstants.drivetrainspeedMPT,
+        //                    robotPos.getZ(),
+        //                    robotPos.getRotation());
+        //        }));
 
-        MechanismVisualizerZero.forward.whileTrue(Commands.run(() -> {
-            robotPos = new Pose3d(
-                    robotPos.getX() + MechanismVisualizerConstants.drivetrainspeedMPT,
-                    robotPos.getY(),
-                    robotPos.getZ(),
-                    robotPos.getRotation());
-        }));
-        MechanismVisualizerZero.backward.whileTrue(Commands.run(() -> {
-            robotPos = new Pose3d(
-                    robotPos.getX() - MechanismVisualizerConstants.drivetrainspeedMPT,
-                    robotPos.getY(),
-                    robotPos.getZ(),
-                    robotPos.getRotation());
-        }));
-        MechanismVisualizerZero.left.whileTrue(Commands.run(() -> {
-            robotPos = new Pose3d(
-                    robotPos.getX(),
-                    robotPos.getY() + MechanismVisualizerConstants.drivetrainspeedMPT,
-                    robotPos.getZ(),
-                    robotPos.getRotation());
-        }));
-        MechanismVisualizerZero.right.whileTrue(Commands.run(() -> {
-            robotPos = new Pose3d(
-                    robotPos.getX(),
-                    robotPos.getY() - MechanismVisualizerConstants.drivetrainspeedMPT,
-                    robotPos.getZ(),
-                    robotPos.getRotation());
-        }));
+        drivetrain.setDefaultCommand(drivetrain.percentDriveCommand(
+                () -> new Translation2d(
+                        (MechanismVisualizerZero.forward.getAsBoolean() ? 0.9 : 0)
+                                - (MechanismVisualizerZero.backward.getAsBoolean() ? 0.9 : 0),
+                        (MechanismVisualizerZero.left.getAsBoolean() ? 0.9 : 0)
+                                - (MechanismVisualizerZero.right.getAsBoolean() ? 0.9 : 0)),
+                () -> 0.0));
         // binds stuff to the elevator pid
         MechanismVisualizerOne.elevatorUp.whileTrue(Commands.runOnce(() -> {
             elevatorPIDController.reset(elevatorSim.getPositionMeters());
@@ -136,6 +153,10 @@ public class MechanismVisualizer {
         MechanismVisualizerOne.armRotateBack.whileTrue(Commands.runOnce(() -> {
             wristPIDToSetpoint(3 * Math.PI / 2);
         }));
+
+        MechanismVisualizerOne.autoAlignScore.whileTrue(AutoScoreCommands.alignAndScore(drivetrain));
+
+        MechanismVisualizerOne.autoAlignIntake.whileTrue(AutoScoreCommands.alignAndIntake(drivetrain));
     }
 
     public void armPIDToSetpoint(double radiens) {
@@ -181,6 +202,6 @@ public class MechanismVisualizer {
                 wristPose,
                 // Arm
                 armPose);
-        Logger.recordOutput("FinalMain", robotPos);
+        Logger.recordOutput("FinalMain", new Pose3d(RobotState.getInstance().getEstimatedPose()));
     }
 }

@@ -11,4 +11,7 @@ public class MechanismVisualizerOne {
 
     public static Trigger armRotate = new Trigger(() -> controller.getRawButton(3));
     public static Trigger armRotateBack = new Trigger(() -> controller.getRawButton(4));
+
+    public static Trigger autoAlignScore = new Trigger(() -> controller.getRawButton(5));
+    public static Trigger autoAlignIntake = new Trigger(() -> controller.getRawButton(6));
 }

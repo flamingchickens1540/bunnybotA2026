@@ -5,8 +5,9 @@ import static org.team1540.robot.commands.AutoAlignCommands.scoringTagLocations;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Set;
+import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
 import org.team1540.robot.util.LoggedTunableNumber;
 import org.team1540.robot.util.RobotState;
@@ -19,23 +20,26 @@ public class AutoScoreCommands {
         return Commands.defer(
                 () -> {
                     Pose2d robotPose = RobotState.getInstance().getEstimatedPose();
-                    ArrayList<Pose2d> poses = new ArrayList<>();
-                    for (int i = 1; i <= 8; i++) {
-                        AutoAlignCommands.ScoringTagLocation tag = scoringTagLocations.get(i);
-                        poses.add(tag.scoringPose);
+
+                    if (scoringTagLocations.isEmpty()) {
+                        return Commands.none();
                     }
 
-                    Pose2d closestPose = robotPose.nearest(poses);
-
                     AutoAlignCommands.ScoringTagLocation closestTag = scoringTagLocations.stream()
-                            .filter(tag -> tag.scoringPose.equals(closestPose))
-                            .findFirst()
+                            .min(Comparator.comparingDouble(
+                                    tag -> tag.scoringPose.getTranslation().getDistance(robotPose.getTranslation())))
                             .orElseThrow();
 
-                    return (AutoAlignCommands.alignToScorePose(closestTag, drivetrain)
-                            .andThen(commandWristToScore()));
+                    Logger.recordOutput("AutoScore/RobotPose", robotPose);
+                    Logger.recordOutput("AutoScore/ClosestPose", closestTag.scoringPose);
+                    Logger.recordOutput(
+                            "AutoScore/Distance",
+                            robotPose.getTranslation().getDistance(closestTag.scoringPose.getTranslation()));
+
+                    return AutoAlignCommands.alignToScorePose(closestTag, drivetrain)
+                            .andThen(commandWristToScore());
                 },
-                Set.of());
+                Set.of(drivetrain));
     }
 
     public static Command alignAndIntake(Drivetrain drivetrain) {
@@ -43,7 +47,7 @@ public class AutoScoreCommands {
                 () -> {
                     return AutoAlignCommands.alignToPickupPose(drivetrain).andThen(commandWristToPickup());
                 },
-                Set.of());
+                Set.of(drivetrain));
     }
 
     public static Command commandWristToPickup() {
