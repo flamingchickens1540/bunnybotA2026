@@ -2,9 +2,7 @@ package org.team1540.robot.subsystems.Vision;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform3d;
-
 import java.util.*;
-
 import org.photonvision.EstimatedRobotPose;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
@@ -29,12 +27,12 @@ public class VisionIOPhoton extends VisionIO {
 
     @Override
     public void updateInputs(VisionIOInputs inputs) {
-        //Resetting lists and things
+        // Resetting lists and things
         ArrayList<PoseObservation> poseObs = new ArrayList<>();
         ArrayList<SingleTagObservation> singleTagObs = new ArrayList<>();
         lastSeenTagIds.clear();
 
-        //Looping through all camera results and cataloguing info about pose and tags to inputs
+        // Looping through all camera results and cataloguing info about pose and tags to inputs
         for (PhotonPipelineResult result : camera.getAllUnreadResults()) {
 
             Optional<EstimatedRobotPose> estimatedResult = poseEstimator.estimateCoprocMultiTagPose(result);
@@ -69,7 +67,7 @@ public class VisionIOPhoton extends VisionIO {
             }
         }
 
-//        actually setting inputs
+        //        actually setting inputs
         inputs.singleTagObs = (SingleTagObservation[]) singleTagObs.toArray();
         inputs.poseObs = (PoseObservation[]) poseObs.toArray();
         inputs.seenTags = lastSeenTagIds.stream().mapToInt(Integer::intValue).toArray();
