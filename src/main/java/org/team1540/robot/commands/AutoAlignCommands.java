@@ -116,17 +116,25 @@ public class AutoAlignCommands {
         double DESIRED_DISTANCE_FROM_CONE = 0.5;
 
         if (tag.isOnTagSide.apply(robotPose)) {
-            Rotation2d angle = robotPose
-                    .getTranslation()
-                    .minus(tag.coneCenter.getTranslation())
-                    .getAngle();
-            Translation2d position = tag.coneCenter
-                    .transformBy(new Transform2d(
-                            angle.getCos() * DESIRED_DISTANCE_FROM_CONE,
-                            angle.getSin() * DESIRED_DISTANCE_FROM_CONE,
-                            Rotation2d.kZero))
-                    .getTranslation();
-            return new Pose2d(position, angle);
+            //            Rotation2d angle = robotPose
+            //                    .getTranslation()
+            //                    .minus(tag.coneCenter.getTranslation())
+            //                    .getAngle();
+            //            Translation2d position = tag.coneCenter
+            //                    .transformBy(new Transform2d(
+            //                            angle.getCos() * DESIRED_DISTANCE_FROM_CONE,
+            //                            angle.getSin() * DESIRED_DISTANCE_FROM_CONE,
+            //                            Rotation2d.kZero))
+            //                    .getTranslation();
+
+            return new Pose2d(
+                    tag.coneCenter
+                            .transformBy(new Transform2d(stationAvoidanceRadiusMeters.get(), 0.0, Rotation2d.kZero))
+                            .getTranslation()
+                            .rotateAround(
+                                    tag.coneCenter.getTranslation(),
+                                    tag.coneCenter.relativeTo(robotPose).getRotation()),
+                    robotPose.getRotation());
         }
 
         if (robotPose.getTranslation().getDistance(tag.coneCenter.getTranslation())
@@ -222,18 +230,10 @@ public class AutoAlignCommands {
                         new Translation2d(i * Units.inchesToMeters(CONE_WIDTH_INCHES), direction), Rotation2d.kZero)));
             }
         }
-
-        if (robotPose
-                        .getTranslation()
-                        .getDistance(robotPose.nearest(pickupPoses).getTranslation())
-                < driveAlignTolerance.getAsDouble()) {
-            return robotPose;
-        }
-
         return robotPose.nearest(pickupPoses);
     }
 
-    public static Command alignToScorePose(ScoringTagLocation tag, Drivetrain drivetrain) {
+    public static Command alignToScorePose(Drivetrain drivetrain) {
         //        return drivetrain.driveToPoseCommand(
         //                () -> {
         //                    Pose2d poseEstimate = RobotState.getInstance().getPoseWhileAligning(tag);
@@ -242,12 +242,44 @@ public class AutoAlignCommands {
         //                    return target;
         //                },
         //                () -> RobotState.getInstance().getEstimatedPose());
-
         return drivetrain.driveToPoseCommand(
                 () -> {
-                    Logger.recordOutput("AutoAlign/SelectedTagID", tag.tagID);
-                    Logger.recordOutput("AutoAlign/DriveTarget", tag.scoringPose);
-                    return tag.scoringPose;
+                    Pose2d robotPose = RobotState.getInstance().getEstimatedPose();
+
+                    ScoringTagLocation closestTag = null;
+                    double closestDistance = 100;
+
+                    for (ScoringTagLocation tag : scoringTagLocations) {
+                        double distance = tag.scoringPose.getTranslation().getDistance(robotPose.getTranslation());
+
+                        System.out.println("Tag " + tag.tagID + ": " + distance);
+
+                        if (distance < closestDistance) {
+                            closestDistance = distance;
+                            closestTag = tag;
+                        }
+                    }
+
+                    Logger.recordOutput("AutoScore/RobotPose", robotPose);
+                    Logger.recordOutput("AutoScore/ClosestPose", closestTag.scoringPose);
+                    Logger.recordOutput(
+                            "AutoScore/Distance",
+                            robotPose.getTranslation().getDistance(closestTag.scoringPose.getTranslation()));
+
+                    Logger.recordOutput("AutoAlign/SelectedTagID", closestTag.tagID);
+                    Logger.recordOutput("AutoAlign/DriveTarget", closestTag.scoringPose);
+                    Logger.recordOutput("AutoAlign/GoalPosition1", scoringTagLocations.get(0).scoringPose);
+                    Logger.recordOutput("AutoAlign/GoalPosition2", scoringTagLocations.get(1).scoringPose);
+                    Logger.recordOutput("AutoAlign/GoalPositions3", scoringTagLocations.get(2).scoringPose);
+                    Logger.recordOutput("AutoAlign/GoalPosition4", scoringTagLocations.get(3).scoringPose);
+                    Logger.recordOutput("AutoAlign/GoalPosition5", scoringTagLocations.get(4).scoringPose);
+                    Logger.recordOutput("AutoAlign/GoalPosition6", scoringTagLocations.get(5).scoringPose);
+                    Logger.recordOutput("AutoAlign/Origin", new Pose2d(0, 0, Rotation2d.kZero));
+
+                    System.out.println("Selected tag: " + closestTag.tagID);
+                    System.out.println("Robot pose: " + robotPose);
+
+                    return closestTag.scoringPose;
                 },
                 () -> RobotState.getInstance().getEstimatedPose());
     }

@@ -1,16 +1,10 @@
 package org.team1540.robot.commands;
 
-import static org.team1540.robot.commands.AutoAlignCommands.scoringTagLocations;
-
-import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import java.util.Comparator;
 import java.util.Set;
-import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
 import org.team1540.robot.util.LoggedTunableNumber;
-import org.team1540.robot.util.RobotState;
 
 public class AutoScoreCommands {
     private static final LoggedTunableNumber prepareDistanceFromCone =
@@ -19,25 +13,25 @@ public class AutoScoreCommands {
     public static Command alignAndScore(Drivetrain drivetrain) {
         return Commands.defer(
                 () -> {
-                    Pose2d robotPose = RobotState.getInstance().getEstimatedPose();
-
-                    if (scoringTagLocations.isEmpty()) {
-                        return Commands.none();
-                    }
-
-                    AutoAlignCommands.ScoringTagLocation closestTag = scoringTagLocations.stream()
-                            .min(Comparator.comparingDouble(
-                                    tag -> tag.scoringPose.getTranslation().getDistance(robotPose.getTranslation())))
-                            .orElseThrow();
-
-                    Logger.recordOutput("AutoScore/RobotPose", robotPose);
-                    Logger.recordOutput("AutoScore/ClosestPose", closestTag.scoringPose);
-                    Logger.recordOutput(
-                            "AutoScore/Distance",
-                            robotPose.getTranslation().getDistance(closestTag.scoringPose.getTranslation()));
-
-                    return AutoAlignCommands.alignToScorePose(closestTag, drivetrain)
-                            .andThen(commandWristToScore());
+                    return AutoAlignCommands.alignToScorePose(drivetrain).andThen(commandWristToScore());
+                    //                    Pose2d robotPose = RobotState.getInstance().getEstimatedPose();
+                    //
+                    //                    if (scoringTagLocations.isEmpty()) {
+                    //                        return Commands.none();
+                    //                    }
+                    //
+                    //                    AutoAlignCommands.ScoringTagLocation closestTag = scoringTagLocations.stream()
+                    //                            .min(Comparator.comparingDouble(
+                    //                                    tag ->
+                    // tag.scoringPose.getTranslation().getDistance(robotPose.getTranslation())))
+                    //                            .orElseThrow();
+                    //
+                    //                    Logger.recordOutput("AutoScore/RobotPose", robotPose);
+                    //                    Logger.recordOutput("AutoScore/ClosestPose", closestTag.scoringPose);
+                    //                    Logger.recordOutput(
+                    //                            "AutoScore/Distance",
+                    //
+                    // robotPose.getTranslation().getDistance(closestTag.scoringPose.getTranslation()));
                 },
                 Set.of(drivetrain));
     }
