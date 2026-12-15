@@ -23,11 +23,12 @@ public class Superstructure extends SubsystemBase {
 
     public enum SuperstructureState {
         STOW(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90), Intake.IntakeState.STILL),
-        STOW_CONE(1,Rotation2d.fromDegrees(100),Rotation2d.fromDegrees(90), Intake.IntakeState.HOLD_NORMAL),
-        STOW_TIPPED_CONE(1,Rotation2d.fromDegrees(100),Rotation2d.fromDegrees(270), Intake.IntakeState.HOLD_TIPPED),
+        STOW_CONE(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90), Intake.IntakeState.HOLD_NORMAL),
+        STOW_TIPPED_CONE(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(270), Intake.IntakeState.HOLD_TIPPED),
         DROP_NORMAL(48.1, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(0), Intake.IntakeState.OUTTAKE_NORMAL),
         DROP_INVERSE(40, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190), Intake.IntakeState.OUTTAKE_TIPPED),
-        INTAKE_TIPPED(1.3, Rotation2d.fromDegrees(-38.7), Rotation2d.fromDegrees(104), Intake.IntakeState.INTAKE_TIPPED),
+        INTAKE_TIPPED(
+                1.3, Rotation2d.fromDegrees(-38.7), Rotation2d.fromDegrees(104), Intake.IntakeState.INTAKE_TIPPED),
         INTAKE(5, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(180), Intake.IntakeState.INTAKE_NORMAL);
 
         public final double elevatorHeightInches;
@@ -35,10 +36,11 @@ public class Superstructure extends SubsystemBase {
         public final Rotation2d wristAngle;
         public final Intake.IntakeState intakeState;
 
-        SuperstructureState(double elevatorHeightInches,
-                            Rotation2d armAngle,
-                            Rotation2d wristAngle,
-                            Intake.IntakeState intakeState) {
+        SuperstructureState(
+                double elevatorHeightInches,
+                Rotation2d armAngle,
+                Rotation2d wristAngle,
+                Intake.IntakeState intakeState) {
             this.elevatorHeightInches = elevatorHeightInches;
             this.armAngle = armAngle;
             this.wristAngle = wristAngle;
@@ -49,7 +51,6 @@ public class Superstructure extends SubsystemBase {
             return forwardKinematics(elevatorHeightInches, armAngle);
         }
     }
-
 
     public SuperstructureState state;
 
@@ -74,10 +75,7 @@ public class Superstructure extends SubsystemBase {
     public Command goAndAct(SuperstructureState thingy) {
         return Commands.defer(
                 () -> Commands.parallel(
-                        goToJoints(thingy.elevatorHeightInches
-                                ,thingy.armAngle,
-                                thingy.wristAngle
-                                ),
+                        goToJoints(thingy.elevatorHeightInches, thingy.armAngle, thingy.wristAngle),
                         intake.doState(thingy.intakeState)),
                 Set.of(elevator, arm, wrist, intake));
     }

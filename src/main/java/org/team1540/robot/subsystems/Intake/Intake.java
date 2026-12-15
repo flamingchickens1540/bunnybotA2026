@@ -20,8 +20,7 @@ public class Intake extends SubsystemBase {
 
         public final double volts;
 
-        IntakeState(double holdVolts)
-        {
+        IntakeState(double holdVolts) {
             this.volts = holdVolts;
         }
     }
@@ -48,56 +47,56 @@ public class Intake extends SubsystemBase {
         LoggedTracer.record("Intake");
     }
 
-//    public void intake() {
-//        io.setIntakeVoltage(IntakeConstants.intakeVolts);
-//    }
-//
-//    public void outtake() {
-//        io.setIntakeVoltage(IntakeConstants.outtakeVolts);
-//    }
-//
-//    public void intakeTipped() {
-//        io.setIntakeVoltage(IntakeConstants.tippedIntakeVolts);
-//    }
-//
-//    public void outtakeTipped() {
-//        io.setIntakeVoltage(IntakeConstants.tippedOuttakeVolts);
-//    }
-//
-//    public void holdCone() {
-//        io.setIntakeVoltage(IntakeConstants.holdVolts);
-//    }
-//
-//    public void holdConeTipped() {
-//        io.setIntakeVoltage(IntakeConstants.tippedHoldVolts);
-//    }
-//
-//    public Command outtakeCommand() {
-//        return Commands.run(this::outtake, this).finallyDo(this::stop);
-//    }
-//
-//    public Command outtakeTippedCommand() {
-//        return Commands.run(this::outtakeTipped, this).finallyDo(this::stop);
-//    }
-//
-//    public Command intakeHoldCommand() {
-//        return Commands.startEnd(this::intake, this::holdCone, this);
-//    }
-//
-//    public Command intakeTippedHoldCommand() {
-//        return Commands.startEnd(this::intakeTipped, this::holdConeTipped, this);
-//    }
-
-
-
-
+    //    public void intake() {
+    //        io.setIntakeVoltage(IntakeConstants.intakeVolts);
+    //    }
+    //
+    //    public void outtake() {
+    //        io.setIntakeVoltage(IntakeConstants.outtakeVolts);
+    //    }
+    //
+    //    public void intakeTipped() {
+    //        io.setIntakeVoltage(IntakeConstants.tippedIntakeVolts);
+    //    }
+    //
+    //    public void outtakeTipped() {
+    //        io.setIntakeVoltage(IntakeConstants.tippedOuttakeVolts);
+    //    }
+    //
+    //    public void holdCone() {
+    //        io.setIntakeVoltage(IntakeConstants.holdVolts);
+    //    }
+    //
+    //    public void holdConeTipped() {
+    //        io.setIntakeVoltage(IntakeConstants.tippedHoldVolts);
+    //    }
+    //
+    //    public Command outtakeCommand() {
+    //        return Commands.run(this::outtake, this).finallyDo(this::stop);
+    //    }
+    //
+    //    public Command outtakeTippedCommand() {
+    //        return Commands.run(this::outtakeTipped, this).finallyDo(this::stop);
+    //    }
+    //
+    //    public Command intakeHoldCommand() {
+    //        return Commands.startEnd(this::intake, this::holdCone, this);
+    //    }
+    //
+    //    public Command intakeTippedHoldCommand() {
+    //        return Commands.startEnd(this::intakeTipped, this::holdConeTipped, this);
+    //    }
 
     public void stop() {
         io.setIntakeVoltage(0);
     }
 
     public Command doState(IntakeState state) {
-        return Commands.startEnd(()-> io.setIntakeVoltage(state.volts), this::stop,this);
+        return Commands.run(
+                () -> {
+                    io.setIntakeVoltage(state.volts);
+                },
+                this);
     }
 
     public void setBrakeMode(boolean isBrakeMode) {
@@ -107,7 +106,6 @@ public class Intake extends SubsystemBase {
     public boolean hasCone() {
         return false;
     }
-
 
     public static Intake createReal() {
         return new Intake(new IntakeIOTalonFX());

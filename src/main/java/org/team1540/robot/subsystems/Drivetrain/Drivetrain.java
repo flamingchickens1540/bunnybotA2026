@@ -270,6 +270,7 @@ public class Drivetrain extends SubsystemBase {
     public void setBrakeMode(boolean enabled) {
         for (Module module : modules) module.setBrakeMode(enabled);
     }
+
     public Command percentDriveCommand(Supplier<Translation2d> translationPercent, DoubleSupplier omegaPercent) {
         return percentDriveCommand(translationPercent, omegaPercent, () -> true);
     }
@@ -334,6 +335,7 @@ public class Drivetrain extends SubsystemBase {
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
     }
+
     public static Drivetrain createDummy() {
         if (Constants.CURRENT_MODE == Constants.Mode.REAL)
             DriverStation.reportWarning("Using dummy drivetrain on real robot", false);
