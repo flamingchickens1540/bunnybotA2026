@@ -23,6 +23,8 @@ public class Superstructure extends SubsystemBase {
 
     public enum SuperstructureState {
         STOW(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90), Intake.IntakeState.STILL),
+        STOW_CONE(1,Rotation2d.fromDegrees(100),Rotation2d.fromDegrees(90), Intake.IntakeState.HOLD_NORMAL),
+        STOW_TIPPED_CONE(1,Rotation2d.fromDegrees(100),Rotation2d.fromDegrees(270), Intake.IntakeState.HOLD_TIPPED),
         DROP_NORMAL(48.1, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(0), Intake.IntakeState.OUTTAKE_NORMAL),
         DROP_INVERSE(40, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190), Intake.IntakeState.OUTTAKE_TIPPED),
         INTAKE_TIPPED(1.3, Rotation2d.fromDegrees(-38.7), Rotation2d.fromDegrees(104), Intake.IntakeState.INTAKE_TIPPED),
@@ -49,7 +51,6 @@ public class Superstructure extends SubsystemBase {
     }
 
 
-
     public SuperstructureState state;
 
     private Alert IK_OUT_RANGE = new Alert("IK Positon out of range", Alert.AlertType.kError);
@@ -72,7 +73,7 @@ public class Superstructure extends SubsystemBase {
 
     public Command goAndAct(SuperstructureState thingy) {
         return Commands.defer(
-                () -> Commands.sequence(
+                () -> Commands.parallel(
                         goToJoints(thingy.elevatorHeightInches
                                 ,thingy.armAngle,
                                 thingy.wristAngle

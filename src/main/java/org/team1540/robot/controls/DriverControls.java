@@ -13,20 +13,22 @@ public class DriverControls {
     public final Trigger intakeTipped;
     public final Trigger intake;
 
+    public final Trigger dropTipped;
     public final Trigger drop;
-    public final Trigger dropInverse;
 
     public final Trigger outtakeTipped;
     public final Trigger outtake;
 
     public final Trigger zeroAll;
 
-    public final Trigger stowNormal;
-    public final Trigger stowInverse;
+    public final Trigger stow;
+    public final Trigger stowConeNormal;
+    public final Trigger stowConeTipped;
 
     public CommandXboxController controller;
 
     public DriverControls(int port) {
+
         controller = new CommandXboxController(port);
         hid = controller.getHID();
 
@@ -39,10 +41,11 @@ public class DriverControls {
         intake = controller.leftBumper();
         outtake = controller.rightBumper();
 
-        drop = controller.povUp();
-        dropInverse = controller.povDown();
+        dropTipped = controller.povUp();
+        drop = controller.povDown();
 
-        stowNormal = controller.povLeft();
-        stowInverse = controller.povRight();
+        stow = controller.a();
+        stowConeNormal = controller.povLeft();
+        stowConeTipped = controller.povRight();
     }
 }

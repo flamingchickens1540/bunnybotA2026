@@ -39,17 +39,14 @@ public class RobotContainer {
         driverControls.intakeTipped.whileTrue(superstructure.goAndAct(Superstructure.SuperstructureState.INTAKE_TIPPED));
         driverControls.intake.whileTrue(superstructure.goAndAct(Superstructure.SuperstructureState.INTAKE));
 
-        driverControls.drop.whileTrue(superstructure.goAndAct(Superstructure.SuperstructureState.DROP_NORMAL));
-        driverControls.dropInverse.whileTrue(superstructure.goAndAct(Superstructure.SuperstructureState.DROP_INVERSE));
 
-        driverControls.stowNormal.whileTrue(superstructure.goAndAct(Superstructure.SuperstructureState.STOW));
 
-//        driverControls.outtakeTipped.whileTrue(superstructure
-//
-//
-//        driverControls.outtake.whileTrue(superstructure
-//                .outtakeAndStow(true)
-//                .andThen(superstructure.goAndAct(Superstructure.SuperstructureState.STOW)));
+        driverControls.dropTipped.whileTrue(superstructure.goAndAct(Superstructure.SuperstructureState.DROP_NORMAL));
+        driverControls.drop.whileTrue(superstructure.goAndAct(Superstructure.SuperstructureState.DROP_INVERSE));
+
+        driverControls.stowConeNormal.whileTrue(superstructure.goAndAct(Superstructure.SuperstructureState.STOW_CONE));
+        driverControls.stow.whileTrue(superstructure.goAndAct(Superstructure.SuperstructureState.STOW));
+        driverControls.stowConeTipped.whileTrue(superstructure.goAndAct(Superstructure.SuperstructureState.INTAKE_TIPPED));
 
         drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(driverControls.controller.getHID()));
         driverControls.zeroDriveOrientation.onTrue(Commands.runOnce(() -> drivetrain.zeroFieldOrientationManual()));
