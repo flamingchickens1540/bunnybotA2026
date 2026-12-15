@@ -16,10 +16,6 @@ import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.*;
 
-/**
- * Wrist IO for one TalonFX. Position control runs on the motor controller with Motion Magic (FOC)
- * and cosine gravity compensation. No soft limits are configured.
- */
 class WristIOTalonFX implements WristIO {
     private final TalonFX wristTalonFX = new TalonFX(WristConstants.WRIST_MOTOR_ID);
 
@@ -101,7 +97,6 @@ class WristIOTalonFX implements WristIO {
         wristTalonFX.setControl(wristPositionReq.withPosition(rotations.getRotations()));
     }
 
-    /** Note: ignores {@code state} and always turns soft limits off. */
     @Override
     public void setSoftwareLimits(boolean state) {
         wristTalonFXconfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = false;
@@ -114,7 +109,6 @@ class WristIOTalonFX implements WristIO {
         wristTalonFX.setControl(wristVoltageReq.withOutput(voltage));
     }
 
-    /** Note: only updates the stored config, which is not applied to the motor until the next apply. */
     @Override
     public void setBrakeMode(boolean isBrakeMode) {
         wristTalonFXconfig.MotorOutput.NeutralMode = isBrakeMode ? NeutralModeValue.Brake : NeutralModeValue.Coast;

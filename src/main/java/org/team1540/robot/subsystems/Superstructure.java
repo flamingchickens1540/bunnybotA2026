@@ -15,46 +15,41 @@ import org.team1540.robot.subsystems.Wrist.Wrist;
 import org.team1540.robot.subsystems.Wrist.WristConstants;
 import org.team1540.robot.subsystems.elevator.Elevator;
 
-/**
- * Coordinates the elevator, arm, and wrist (plus the intake) so the driver can ask for one
- * end-effector position instead of moving each mechanism by hand. Inverse kinematics turns a target
- * position and wrist angle into an elevator height, arm angle, and wrist motor angle.
- *
- * <p>Coordinates are in inches in the robot's side view: x forward, y up. The arm is 10 in long
- * and pivots 9.5 in forward of the origin and 10 in above the elevator carriage.
- */
 public class Superstructure extends SubsystemBase {
-    // 18.5 8.5 75
-    // 9.5 10
-    /**
-     * Preset end-effector targets: position in inches (x forward, y up), wrist angle relative to the
-     * ground, and whether the intake should run in tipped-cone mode afterwards.
-     */
+    public static final double PIVOT_X_IN = 9.5;
+    public static final double PIVOT_HEIGHT_ABOVE_CARRIAGE_IN = 10;
+    public static final double ARM_LENGTH_IN = 10;
+    public static final double WRIST_GROUND_OFFSET_DEG = -90;
+
     public enum SuperstructureState {
-        /** Low and forward, to pick up a cone lying on its side. */
-        INTAKE_TIPPED(new Translation2d(17.3, 5), Rotation2d.fromDegrees(104), true),
-        /** Raised, wrist level, to drop a cone. */
-        DROP_NORMAL(new Translation2d(17, 51.5), Rotation2d.fromDegrees(0), false),
-        /** Raised, wrist flipped over, to drop a cone. */
-        DROP_INVERSE(new Translation2d(19.5, 50), Rotation2d.fromDegrees(190), false),
-        /** Tucked in over the robot for driving. */
-        STOW(new Translation2d(6.5, 20), Rotation2d.fromDegrees(90), false),
-        /** Forward and low, to pick up an upright cone. */
-        INTAKE(new Translation2d(19.5, 15), Rotation2d.fromDegrees(180), false);
+        STOW(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90), Intake.IntakeState.STILL),
+        DROP_NORMAL(48.1, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(0), Intake.IntakeState.OUTTAKE_NORMAL),
+        DROP_INVERSE(40, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190), Intake.IntakeState.OUTTAKE_TIPPED),
+        INTAKE_TIPPED(1.3, Rotation2d.fromDegrees(-38.7), Rotation2d.fromDegrees(104), Intake.IntakeState.INTAKE_TIPPED),
+        INTAKE(5, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(180), Intake.IntakeState.INTAKE_NORMAL);
 
-        private final Translation2d translation;
-        private final Rotation2d writRotation;
-        /** True only for picking up a tipped cone; everything else assumes an upright cone. */
-        private final boolean tipped;
+        public final double elevatorHeightInches;
+        public final Rotation2d armAngle;
+        public final Rotation2d wristAngle;
+        public final Intake.IntakeState intakeState;
 
-        SuperstructureState(Translation2d translation2d, Rotation2d writRotation, boolean tipped) {
-            this.translation = translation2d;
-            this.writRotation = writRotation;
-            this.tipped = tipped;
+        SuperstructureState(double elevatorHeightInches,
+                            Rotation2d armAngle,
+                            Rotation2d wristAngle,
+                            Intake.IntakeState intakeState) {
+            this.elevatorHeightInches = elevatorHeightInches;
+            this.armAngle = armAngle;
+            this.wristAngle = wristAngle;
+            this.intakeState = intakeState;
+        }
+
+        public Translation2d endEffectorPosition() {
+            return forwardKinematics(elevatorHeightInches, armAngle);
         }
     }
 
-    /** Last preset requested. Not set anywhere yet, so it stays null. */
+
+
     public SuperstructureState state;
 
     private Alert IK_OUT_RANGE = new Alert("IK Positon out of range", Alert.AlertType.kError);
@@ -63,7 +58,6 @@ public class Superstructure extends SubsystemBase {
     private final Wrist wrist;
     private final Intake intake;
 
-    /** Takes the mechanisms to coordinate. They must already be constructed. */
     public Superstructure(Elevator elevator, Arm arm, Wrist wrist, Intake intake) {
         this.elevator = elevator;
         this.arm = arm;
@@ -71,74 +65,40 @@ public class Superstructure extends SubsystemBase {
         this.intake = intake;
     }
 
-    /** @return the last preset requested (currently always null) */
     @AutoLogOutput
     public SuperstructureState getState() {
         return state;
     }
 
-    /**
-     * Moves to a preset, then runs the intake inward until the command ends. When it ends the
-     * mechanisms stay where they are and the intake drops to its hold voltage. Meant for whileTrue
-     * bindings.
-     *
-     * @param thingy the preset to move to
-     */
-    public Command doThing(SuperstructureState thingy) {
+    public Command goAndAct(SuperstructureState thingy) {
         return Commands.defer(
                 () -> Commands.sequence(
-                        goTo(thingy.translation, thingy.writRotation),
-                        (thingy.tipped ? intake.intakeTippedHoldCommand() : intake.intakeHoldCommand())),
+                        goToJoints(thingy.elevatorHeightInches
+                                ,thingy.armAngle,
+                                thingy.wristAngle
+                                ),
+                        intake.doState(thingy.intakeState)),
                 Set.of(elevator, arm, wrist, intake));
     }
 
-    /**
-     * Solves inverse kinematics and moves the elevator, arm, and wrist at the same time. Ends when all
-     * three reach their setpoints.
-     *
-     * <p>x sets the arm angle (always the solution with the arm angled down), and the elevator makes
-     * up the remaining height. The wrist is geared through the arm, so the wrist setpoint is
-     * corrected for arm motion. If the target is outside x 3.75 to 19.5 in or y 3 to 60 in, nothing
-     * moves and the "IK Positon out of range" alert turns on.
-     *
-     * @param posTo target end-effector position in inches (x forward, y up)
-     * @param wristPos desired wrist angle relative to the ground
-     */
-    public Command goTo(Translation2d posTo, Rotation2d wristPos) {
-        return Commands.defer(
-                () -> {
-                    if (wristPos == null) {
-                        return null;
-                    }
-                    if (posTo.getX() > 19.5 || posTo.getX() < 3.75 || posTo.getY() < 3 || posTo.getY() > 60) {
-                        IK_OUT_RANGE.set(true);
-                        return Commands.none();
-                    }
-                    double armExtensionDelta = 10 - (19.5 - posTo.getX());
-
-                    Rotation2d armAngle = Rotation2d.fromRadians(-Math.acos(armExtensionDelta / 10));
-
-                    // Wrist is geared through the arm, so arm motion must be compensated for
-                    Rotation2d wristAngle = Rotation2d.fromDegrees(
-                            ((armAngle.getDegrees() - 90) * WristConstants.WRIST_GEAR_RATIO_TO_ARM)
-                                    + (-90 - armAngle.getDegrees() + wristPos.getDegrees()));
-
-                    double amrHeightDelta = Math.sin(armAngle.getRadians()) * 10;
-
-                    double elevatorHeightInches = posTo.getY() - amrHeightDelta - 10;
-
-                    return Commands.parallel(
-                            elevator.goToSetpoint(Units.inchesToMeters(elevatorHeightInches)),
-                            arm.commandMoveToPosition(armAngle),
-                            wrist.commandMoveToPosition(wristAngle));
-                },
-                Set.of(elevator, arm, wrist));
+    public Command goToJoints(double elevatorHeightInches, Rotation2d armAngle, Rotation2d wristAngle) {
+        return Commands.parallel(
+                elevator.goToSetpoint(Units.inchesToMeters(elevatorHeightInches)),
+                arm.commandMoveToPosition(armAngle),
+                wrist.commandMoveToPosition(wristMotorAngle(armAngle, wristAngle)));
     }
 
-    /**
-     * Re-zeros every mechanism against its hard stop: arm and wrist together, then the elevator, then
-     * the wrist again. Run this after power-on, before using any preset.
-     */
+    public static Rotation2d wristMotorAngle(Rotation2d armAngle, Rotation2d wristAngle) {
+        return Rotation2d.fromDegrees(((armAngle.getDegrees() - 90) * WristConstants.WRIST_GEAR_RATIO_TO_ARM)
+                + (WRIST_GROUND_OFFSET_DEG - armAngle.getDegrees() + wristAngle.getDegrees()));
+    }
+
+    public static Translation2d forwardKinematics(double elevatorHeightInches, Rotation2d armAngle) {
+        return new Translation2d(
+                PIVOT_X_IN + ARM_LENGTH_IN * armAngle.getCos(),
+                elevatorHeightInches + PIVOT_HEIGHT_ABOVE_CARRIAGE_IN + ARM_LENGTH_IN * armAngle.getSin());
+    }
+
     public Command zeroAll() {
         return Commands.sequence(
                         Commands.parallel(arm.performZeroingSequence(), wrist.performZeroingSequence()),
@@ -146,18 +106,9 @@ public class Superstructure extends SubsystemBase {
                 .andThen(wrist.performZeroingSequence());
     }
 
-    /**
-     * Forward kinematics for logging: the end-effector position computed from measured elevator and
-     * arm positions, in meters.
-     */
     @AutoLogOutput(key = "Superstructure/IK")
     private Translation2d calculateIK() {
-        Translation2d ik = new Translation2d();
-        ik = ik.plus(new Translation2d(9.5, Units.metersToInches(elevator.getPosition()) + 10));
-        ik = ik.plus(new Translation2d(
-                Math.cos(arm.getPosition().getRadians()) * 10,
-                Math.sin(arm.getPosition().getRadians()) * 10));
-        ik = ik.times(0.0254);
-        return ik;
+        return forwardKinematics(Units.metersToInches(elevator.getPosition()), arm.getPosition())
+                .times(0.0254);
     }
 }

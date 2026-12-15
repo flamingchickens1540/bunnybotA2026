@@ -5,7 +5,6 @@ import edu.wpi.first.wpilibj.DriverStation;
 import java.util.function.Supplier;
 
 public class PhoenixUtil {
-    /** Attempts to run the command until no error is produced. */
     public static StatusCode tryUntilOk(int maxAttempts, Supplier<StatusCode> command) {
         StatusCode error = StatusCode.OK;
         for (int i = 0; i < maxAttempts; i++) {

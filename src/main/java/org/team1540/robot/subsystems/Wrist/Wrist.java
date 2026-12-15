@@ -12,17 +12,6 @@ import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.util.LoggedTracer;
 import org.team1540.robot.util.LoggedTunableNumber;
 
-/**
- * Wrist at the end of the arm, driven by one TalonFX with Motion Magic.
- *
- * <p>The wrist is geared through the arm, so moving the arm also turns the wrist. Angles here are
- * motor-side wrist angles, not angles relative to the ground. Use
- * {@link org.team1540.robot.subsystems.Superstructure#goTo} to aim the wrist relative to the ground.
- *
- * <p>There is no absolute encoder, so run {@link #performZeroingSequence()} after every power-on.
- * Gains can be changed live under "Tuning/Wrist" when tuning mode is on. Only one instance may
- * exist.
- */
 public class Wrist extends SubsystemBase {
     private static boolean hasInstance = false;
 
@@ -48,7 +37,6 @@ public class Wrist extends SubsystemBase {
         io = wristIO;
     }
 
-    /** Reads and logs sensors, pushes any changed tunable gains to the motor, and updates alerts. */
     @Override
     public void periodic() {
         LoggedTracer.reset();
@@ -63,27 +51,22 @@ public class Wrist extends SubsystemBase {
         LoggedTracer.record("Wrist");
     }
 
-    /** Keeps driving the wrist toward its current setpoint. Same as {@link #moveToSetpoint()}. */
     public void holdPosition() {
         moveToSetpoint();
     }
 
-    /** Sends the stored setpoint to the motor controller. */
     public void moveToSetpoint() {
         io.moveToPosition(setpoint);
     }
 
-    /** @return measured wrist angle */
     public Rotation2d getPosition() {
         return inputs.wristPosition;
     }
 
-    /** @param isBrakeMode true for brake, false for coast */
     public void setBrakeMode(boolean isBrakeMode) {
         io.setBrakeMode(isBrakeMode);
     }
 
-    /** @return true if the wrist is within {@code WRIST_ERROR_TOLERANCE} of its setpoint */
     @AutoLogOutput(key = "Wrist/AtSetpoint")
     public boolean isAtSetpoint() {
         return MathUtil.isNear(
@@ -92,25 +75,16 @@ public class Wrist extends SubsystemBase {
                 WristConstants.WRIST_ERROR_TOLERANCE.getRotations());
     }
 
-    /** @return current target angle */
     @AutoLogOutput(key = "Wrist/Setpoint")
     public Rotation2d getSetpoint() {
         return setpoint;
     }
 
-    /**
-     * @return estimated seconds to reach the current setpoint using the Motion Magic limits, or 0 if
-     *     already there
-     */
     @AutoLogOutput(key = "Wrist/TimeToSetpoint")
     public double timeToSetpoint() {
         return isAtSetpoint() ? 0 : timeToSetpoint(getSetpoint());
     }
 
-    /**
-     * @param setpoint target angle
-     * @return estimated seconds to reach the target from the current state
-     */
     public double timeToSetpoint(Rotation2d setpoint) {
         trapezoidProfile.calculate(
                 0,
@@ -119,12 +93,6 @@ public class Wrist extends SubsystemBase {
         return trapezoidProfile.totalTime();
     }
 
-    /**
-     * Moves to an angle, clamped to {@code WRIST_MIN_ANGLE} and {@code WRIST_MAX_ANGLE}. Ends once the
-     * wrist is at the setpoint, and the motor controller keeps holding it there afterwards.
-     *
-     * @param position target angle
-     */
     public Command commandMoveToPosition(Rotation2d position) {
         return Commands.run(
                         () -> {
@@ -138,12 +106,6 @@ public class Wrist extends SubsystemBase {
                 .until(this::isAtSetpoint);
     }
 
-    /**
-     * Moves by an offset from the current setpoint (not the measured angle), clamped to the limits.
-     * Ends once the setpoint is reached.
-     *
-     * @param amount angle to add to the setpoint
-     */
     public Command commandMoveRelative(Rotation2d amount) {
         return Commands.runOnce(
                         () -> setpoint = Rotation2d.fromRotations(MathUtil.clamp(
@@ -155,25 +117,10 @@ public class Wrist extends SubsystemBase {
                 .until(this::isAtSetpoint);
     }
 
-    /**
-     * Tells the encoder it is at {@code position} without moving. Has no requirements, so it can run
-     * inside other commands.
-     *
-     * @param position angle to set the encoder to
-     */
     public Command zeroMotorPosition(Rotation2d position) {
         return Commands.runOnce(() -> io.zeroToPosition(position));
     }
 
-    /**
-     * Finds the wrist's position from its hard stop. Drives in the negative direction at 2 V until
-     * stator current passes 40 A, then sets the encoder to {@code ZERO_TO_CALCULATED_ZERO}. The motor
-     * is stopped even if the command is interrupted.
-     *
-     * <p>Because the wrist is geared through the arm, the result depends on the arm's position.
-     * {@link org.team1540.robot.subsystems.Superstructure#zeroAll()} runs this again once the arm is
-     * zeroed.
-     */
     public Command performZeroingSequence() {
         return Commands.runOnce(
                         () -> {
@@ -194,12 +141,10 @@ public class Wrist extends SubsystemBase {
                 });
     }
 
-    /** @return a wrist using the real TalonFX */
     public static Wrist createReal() {
         return new Wrist(new WristIOTalonFX());
     }
 
-    /** @return meant to be a wrist with no hardware, but currently still creates the real TalonFX IO */
     public static Wrist createDummy() {
         return new Wrist(new WristIOTalonFX() {});
     }

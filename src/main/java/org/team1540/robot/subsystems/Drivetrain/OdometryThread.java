@@ -15,15 +15,6 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.DoubleSupplier;
 import org.team1540.robot.generated.TunerConstants;
 
-/**
- * Background thread that samples drivetrain sensors at {@code ODOMETRY_FREQUENCY}, faster than the
- * 50 Hz main loop, and puts each sample in a queue. The drivetrain drains the queues every loop.
- *
- * <p>This version is intended for Phoenix 6 devices on both the RIO and CANivore buses. When using
- * a CANivore, the thread uses the "waitForAll" blocking method to enable more consistent sampling.
- * This also allows Phoenix Pro users to benefit from lower latency between devices using CANivore
- * time synchronization.
- */
 public class OdometryThread extends Thread {
     private final Lock signalsLock = new ReentrantLock(); // Prevents conflicts when registering signals
     private BaseStatusSignal[] phoenixSignals = new BaseStatusSignal[0];
@@ -35,7 +26,6 @@ public class OdometryThread extends Thread {
     private static final boolean isCANFD = TunerConstants.kCANBus.isNetworkFD();
     private static OdometryThread instance = null;
 
-    /** @return the shared thread, created on first use */
     public static OdometryThread getInstance() {
         if (instance == null) {
             instance = new OdometryThread();
@@ -48,7 +38,6 @@ public class OdometryThread extends Thread {
         setDaemon(true);
     }
 
-    /** Starts the thread, but only if at least one timestamp queue has been made. */
     @Override
     public void start() {
         if (!timestampQueues.isEmpty()) {
@@ -56,7 +45,6 @@ public class OdometryThread extends Thread {
         }
     }
 
-    /** Registers a Phoenix signal to be read from the thread. */
     public Queue<Double> registerSignal(StatusSignal<Angle> signal) {
         Queue<Double> queue = new ArrayBlockingQueue<>(20);
         signalsLock.lock();
@@ -74,7 +62,6 @@ public class OdometryThread extends Thread {
         return queue;
     }
 
-    /** Registers a generic signal to be read from the thread. */
     public Queue<Double> registerSignal(DoubleSupplier signal) {
         Queue<Double> queue = new ArrayBlockingQueue<>(20);
         signalsLock.lock();
@@ -89,7 +76,6 @@ public class OdometryThread extends Thread {
         return queue;
     }
 
-    /** Returns a new queue that returns timestamp values for each sample. */
     public Queue<Double> makeTimestampQueue() {
         Queue<Double> queue = new ArrayBlockingQueue<>(20);
         Drivetrain.odometryLock.lock();
@@ -101,10 +87,6 @@ public class OdometryThread extends Thread {
         return queue;
     }
 
-    /**
-     * Loops forever: waits for new signal data, then adds a sample and a latency-corrected FPGA timestamp
-     * to every queue.
-     */
     @Override
     public void run() {
         while (true) {

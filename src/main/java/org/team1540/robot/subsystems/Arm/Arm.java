@@ -12,14 +12,6 @@ import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.util.LoggedTracer;
 import org.team1540.robot.util.LoggedTunableNumber;
 
-/**
- * Pivoting arm mounted on the elevator carriage, driven by one TalonFX with Motion Magic. Angles
- * are measured from horizontal, positive up.
- *
- * <p>There is no absolute encoder, so run {@link #performZeroingSequence()} (or
- * {@link org.team1540.robot.subsystems.Superstructure#zeroAll()}) after every power-on. Gains can be
- * changed live under "Tuning/Arm" when tuning mode is on. Only one instance may exist.
- */
 public class Arm extends SubsystemBase {
     private static boolean hasInstance = false;
 
@@ -45,7 +37,6 @@ public class Arm extends SubsystemBase {
         io = armIO;
     }
 
-    /** Reads and logs sensors, pushes any changed tunable gains to the motor, and updates alerts. */
     @Override
     public void periodic() {
         LoggedTracer.reset();
@@ -60,52 +51,38 @@ public class Arm extends SubsystemBase {
         LoggedTracer.record("Arm");
     }
 
-    /** Keeps driving the arm toward its current setpoint. Same as {@link #moveToSetpoint()}. */
     public void holdPosition() {
         moveToSetpoint();
     }
 
-    /** Sends the stored setpoint to the motor controller. */
     public void moveToSetpoint() {
         io.moveToPosition(setpoint);
     }
 
-    /** @return measured arm angle */
     public Rotation2d getPosition() {
         return inputs.armPosition;
     }
 
-    /** @param isBrakeMode true for brake, false for coast */
     public void setBrakeMode(boolean isBrakeMode) {
         io.setBrakeMode(isBrakeMode);
     }
 
-    /** @return true if the arm is within {@code ARM_ERROR_TOLERANCE} of its setpoint */
     @AutoLogOutput(key = "Arm/AtSetpoint")
     public boolean isAtSetpoint() {
         return MathUtil.isNear(
                 setpoint.getRotations(), getPosition().getRotations(), ArmConstants.ARM_ERROR_TOLERANCE.getRotations());
     }
 
-    /** @return current target angle */
     @AutoLogOutput(key = "Arm/Setpoint")
     public Rotation2d getSetpoint() {
         return setpoint;
     }
 
-    /**
-     * @return estimated seconds to reach the current setpoint using the Motion Magic limits, or 0 if
-     *     already there
-     */
     @AutoLogOutput(key = "Arm/TimeToSetpoint")
     public double timeToSetpoint() {
         return isAtSetpoint() ? 0 : timeToSetpoint(getSetpoint());
     }
 
-    /**
-     * @param setpoint target angle
-     * @return estimated seconds to reach the target from the current state
-     */
     public double timeToSetpoint(Rotation2d setpoint) {
         trapezoidProfile.calculate(
                 0,
@@ -114,12 +91,6 @@ public class Arm extends SubsystemBase {
         return trapezoidProfile.totalTime();
     }
 
-    /**
-     * Moves to an angle, clamped to {@code ARM_MIN_ANGLE} and {@code ARM_MAX_ANGLE}. Ends once the
-     * arm is at the setpoint, and the motor controller keeps holding it there afterwards.
-     *
-     * @param position target angle
-     */
     public Command commandMoveToPosition(Rotation2d position) {
         return Commands.run(
                         () -> {
@@ -133,12 +104,6 @@ public class Arm extends SubsystemBase {
                 .until(this::isAtSetpoint);
     }
 
-    /**
-     * Moves by an offset from the current setpoint (not the measured angle), clamped to the limits.
-     * Ends once the setpoint is reached.
-     *
-     * @param amount angle to add to the setpoint
-     */
     public Command commandMoveRelative(Rotation2d amount) {
         return Commands.runOnce(
                         () -> setpoint = Rotation2d.fromRotations(MathUtil.clamp(
@@ -150,24 +115,10 @@ public class Arm extends SubsystemBase {
                 .until(this::isAtSetpoint);
     }
 
-    /**
-     * Tells the encoder it is at {@code position} without moving. Has no requirements, so it can run
-     * inside other commands.
-     *
-     * @param position angle to set the encoder to
-     */
     public Command zeroMotorPosition(Rotation2d position) {
         return Commands.runOnce(() -> io.zeroToPosition(position));
     }
 
-    /**
-     * Finds the arm's position from its upper hard stop. Turns off soft limits, drives up at 2 V until
-     * stator current passes 40 A, then sets the encoder to {@code ZERO_ACTUAL_VALUE}. The motor is
-     * stopped and soft limits come back on even if the command is interrupted.
-     *
-     * <p>Note: the setpoint is set to 0° afterwards, but nothing moves there until another command
-     * runs.
-     */
     public Command performZeroingSequence() {
         return Commands.runOnce(
                         () -> {
@@ -188,17 +139,14 @@ public class Arm extends SubsystemBase {
                 });
     }
 
-    /** @return an arm using the real TalonFX */
     public static Arm createReal() {
         return new Arm(new ArmIOTalonFX());
     }
 
-    /** @return an arm with no hardware, for running without one */
     public static Arm createDummy() {
         return new Arm(new ArmIO() {});
     }
 
-    /** @return an arm for simulation. No physics yet, so it behaves like the dummy. */
     public static Arm createSim() {
         return new Arm(new ArmIO() {});
     }

@@ -11,7 +11,6 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.*;
 
-/** Intake IO for one TalonFX run open-loop, with supply and stator current limits. */
 public class IntakeIOTalonFX implements IntakeIO {
     private static int getMotorID() {
         if (motorID < 0) throw new IllegalStateException("Confirm CAN ID of intake motor");

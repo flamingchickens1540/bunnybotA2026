@@ -12,10 +12,6 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.*;
 
-/**
- * Elevator IO for two TalonFX motors. The right motor runs Motion Magic (FOC) and the left motor
- * follows it, spinning the opposite way. Both motors get the same config.
- */
 public class ElevatorIOTalonFX implements ElevatorIO {
     private final TalonFX rightMotorLeader = new TalonFX(ElevatorConstants.RIGHT_MOTOR_CAN_ID);
     private final TalonFX leftMotorFollower = new TalonFX(ElevatorConstants.LEFT_MOTOR_CAN_ID);

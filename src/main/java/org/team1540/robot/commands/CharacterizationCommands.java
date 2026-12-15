@@ -12,23 +12,12 @@ import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.util.LoggedTunableNumber;
 import org.team1540.robot.util.math.PolynomialRegression;
 
-/** Commands for measuring mechanism constants. */
 public class CharacterizationCommands {
     private static final double START_DELAY_SECS = 1.0;
 
     private static final LoggedTunableNumber ffRampVoltsPerSec =
             new LoggedTunableNumber("Characterization/Feedforward/RampVoltsPerSec", 0.1);
 
-    /**
-     * Measures kS and kV. Waits one second at 0 V, then ramps voltage up slowly (rate set by the
-     * "Characterization/Feedforward/RampVoltsPerSec" tunable) while recording velocity. When the
-     * command ends, fits a line to voltage vs. velocity and prints and logs the result. Cancel it
-     * before the mechanism runs out of room.
-     *
-     * @param voltageConsumer applies a voltage to the mechanism
-     * @param velocitySupplier reads the mechanism's velocity
-     * @param requirements subsystems this command uses
-     */
     public static Command feedforward(
             DoubleConsumer voltageConsumer, DoubleSupplier velocitySupplier, Subsystem... requirements) {
         List<Double> velocitySamples = new LinkedList<>();

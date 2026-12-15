@@ -10,7 +10,6 @@ import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.targeting.PhotonTrackedTarget;
 import org.team1540.robot.FieldConstants;
 
-/** Vision IO for a PhotonVision camera, using multi-tag pose estimates computed on the coprocessor. */
 public class VisionIOPhoton extends VisionIO {
 
     final PhotonCamera camera;
@@ -19,10 +18,6 @@ public class VisionIOPhoton extends VisionIO {
 
     private Set<Integer> lastSeenTagIds = new HashSet<>();
 
-    /**
-     * @param name camera name in PhotonVision
-     * @param cameraTransform camera position relative to robot center
-     */
     public VisionIOPhoton(String name, Transform3d cameraTransform) {
         super(name);
         camera = new PhotonCamera(name);

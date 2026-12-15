@@ -10,16 +10,8 @@ import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 
-/**
- * Device configs for one swerve module, built from TunerConstants with this team's current limits
- * and neutral modes added.
- */
 public record ModuleHWConfigs(
         TalonFXConfiguration driveConfig, TalonFXConfiguration turnConfig, CANcoderConfiguration turnEncoderConfig) {
-    /**
-     * @param constants one module's entry from TunerConstants
-     * @return the drive, steer, and CANcoder configs
-     */
     public static ModuleHWConfigs fromModuleConstants(
             SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> constants) {
         TalonFXConfiguration driveConfig = constants.DriveMotorInitialConfigs;

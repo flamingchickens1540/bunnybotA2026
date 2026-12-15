@@ -2,10 +2,6 @@ package org.team1540.robot.util;
 
 import edu.wpi.first.wpilibj.GenericHID;
 
-/**
- * Button and axis map for the Envision controller. Same layout as an Xbox controller plus five extra
- * buttons (G1 to G5).
- */
 public class EnvisionController extends GenericHID {
     public enum Button {
         A(1),

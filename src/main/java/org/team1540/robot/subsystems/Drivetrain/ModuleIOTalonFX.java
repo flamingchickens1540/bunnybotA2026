@@ -19,12 +19,6 @@ import java.util.Queue;
 import org.team1540.robot.util.PhoenixUtil;
 import org.team1540.robot.util.swerve.ModuleHWConfigs;
 
-/**
- * Module IO implementation for Talon FX drive motor controller, Talon FX turn motor controller, and
- * CANcoder. Configured using a set of module constants from Phoenix.
- *
- * <p>Device configuration and other behaviors not exposed by TunerConstants can be customized here.
- */
 public class ModuleIOTalonFX implements ModuleIO {
     private final SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> constants;
 
@@ -71,11 +65,6 @@ public class ModuleIOTalonFX implements ModuleIO {
     private final StatusSignal<Current> turnStatorCurrent;
     private final StatusSignal<Temperature> turnTemp;
 
-    /**
-     * Configures the drive motor, steer motor, and CANcoder and registers their odometry signals.
-     *
-     * @param constants one module's entry from TunerConstants (FrontLeft, FrontRight, ...)
-     */
     public ModuleIOTalonFX(
             SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> constants) {
         this.constants = constants;

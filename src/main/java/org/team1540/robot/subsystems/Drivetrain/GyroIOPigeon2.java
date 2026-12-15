@@ -15,7 +15,6 @@ import java.util.Objects;
 import java.util.Queue;
 import org.team1540.robot.generated.TunerConstants;
 
-/** Gyro IO for a Pigeon 2. Yaw is sampled at {@code ODOMETRY_FREQUENCY} through {@link OdometryThread}. */
 public class GyroIOPigeon2 implements GyroIO {
     private final Pigeon2 pigeon = new Pigeon2(TunerConstants.DrivetrainConstants.Pigeon2Id, CAN_BUS);
     private final StatusSignal<Angle> yaw = pigeon.getYaw();

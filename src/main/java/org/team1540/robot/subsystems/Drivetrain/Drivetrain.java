@@ -33,17 +33,8 @@ import org.team1540.robot.util.*;
 import org.team1540.robot.util.swerve.TrajectoryController;
 // import org.team1540.robot.util.hid.EnvisionController; //TODO: I think this is useful but what is rumble?
 
-/**
- * Four-module swerve drive (FL, FR, BL, BR).
- *
- * <p>Each loop, it reads the high-rate odometry samples collected by {@link OdometryThread}, throws
- * out samples where a wheel moved impossibly fast, and sends the rest to {@link RobotState}. If the
- * gyro disconnects, heading is estimated from wheel motion instead. Driving is done through
- * {@link #runVelocity(ChassisSpeeds)} or the drive commands below. Only one instance may exist.
- */
 public class Drivetrain extends SubsystemBase {
     private static boolean hasInstance = false;
-    /** Held while reading or writing odometry queues, so the main loop and the odometry thread do not clash. */
     static final Lock odometryLock = new ReentrantLock();
 
     private static final LoggedTunableNumber translationKP = new LoggedTunableNumber("Drivetrain/Translation/kP", 6.0);
@@ -83,11 +74,6 @@ public class Drivetrain extends SubsystemBase {
 
     private final Alert gyroDisconnectedAlert = new Alert("Gyro disconnected", Alert.AlertType.kError);
 
-    /**
-     * Prefer {@link #createReal()} or {@link #createDummy()}. Starts the odometry thread.
-     *
-     * @throws IllegalStateException if a drivetrain already exists
-     */
     public Drivetrain(
             GyroIO gyroIO, ModuleIO flModuleIO, ModuleIO frModuleIO, ModuleIO blModuleIO, ModuleIO brModuleIO) {
         if (hasInstance) throw new IllegalStateException("Instance of drivetrain already exists");
@@ -109,7 +95,6 @@ public class Drivetrain extends SubsystemBase {
         OdometryThread.getInstance().start();
     }
 
-    /** Updates sensors and odometry, publishes velocity, stops modules when disabled, and applies tuned gains. */
     @Override
     public void periodic() {
         LoggedTracer.reset();
@@ -218,10 +203,6 @@ public class Drivetrain extends SubsystemBase {
         LoggedTracer.record("Drivetrain");
     }
 
-    /**
-     * Drives at a robot-relative velocity. Speeds that would push any wheel past its maximum are
-     * scaled down together so the direction of travel is kept.
-     */
     public void runVelocity(ChassisSpeeds velocity) {
         SwerveModuleState[] setpoints =
                 kinematics.toSwerveModuleStates(ChassisSpeeds.discretize(velocity, Constants.LOOP_PERIOD_SECS));
@@ -233,39 +214,33 @@ public class Drivetrain extends SubsystemBase {
         Logger.recordOutput("Drivetrain/SwerveStates/Setpoints", setpoints);
     }
 
-    /** Drives toward a Choreo trajectory sample, using feedforward from the sample plus PID on pose error. */
     public void followTrajectory(SwerveSample trajectorySample) {
         RobotState.getInstance().setTrajectoryTarget(trajectorySample.getPose());
         runVelocity(trajectoryController.calculate(RobotState.getInstance().getEstimatedPose(), trajectorySample));
     }
 
-    /** Points every module forward and runs the drive motors open-loop, for feedforward characterization. */
     public void runCharacterization(double input) {
         for (Module module : modules) {
             module.runCharacterization(input);
         }
     }
 
-    /** @return average drive motor velocity across modules, in rotations per second */
     public double getFFCharacterizationVelocity() {
         double totalVelocity = 0.0;
         for (Module module : modules) totalVelocity += module.getFFCharacterizationVelocity();
         return totalVelocity / modules.length;
     }
 
-    /** @return each module's drive position in radians, for measuring wheel radius */
     public double[] getWheelRadiusCharacterizationPositions() {
         return Arrays.stream(modules)
                 .mapToDouble(Module::getWheelRadiusCharacterizationPosition)
                 .toArray();
     }
 
-    /** Stops driving. Modules keep their current angles. */
     public void stop() {
         runVelocity(new ChassisSpeeds());
     }
 
-    /** Stops and points the wheels in an X so the robot is hard to push. */
     public void stopWithX() {
         Rotation2d[] headings = new Rotation2d[4];
         Translation2d[] modulePositions = getModuleTranslations();
@@ -274,7 +249,6 @@ public class Drivetrain extends SubsystemBase {
         stop();
     }
 
-    /** @return measured speed and angle of each module, in FL, FR, BL, BR order */
     @AutoLogOutput(key = "Drivetrain/SwerveStates/Measured")
     public SwerveModuleState[] getModuleStates() {
         SwerveModuleState[] states = new SwerveModuleState[4];
@@ -284,36 +258,22 @@ public class Drivetrain extends SubsystemBase {
         return states;
     }
 
-    /** Sets field-relative forward from the estimated pose, flipped for the red alliance. */
     public void zeroFieldOrientation() {
         fieldOrientationOffset = rawGyroRotation.minus(
                 AllianceFlipUtil.apply(RobotState.getInstance().getRobotHeading()));
     }
 
-    /** Sets field-relative forward to wherever the robot is pointing right now. Bound to Start. */
     public void zeroFieldOrientationManual() {
         fieldOrientationOffset = rawGyroRotation;
     }
 
-    /** @param enabled true for brake, false for coast, on every drive and steer motor */
     public void setBrakeMode(boolean enabled) {
         for (Module module : modules) module.setBrakeMode(enabled);
     }
-    /**
-     * Field-relative version of
-     * {@link #percentDriveCommand(Supplier, DoubleSupplier, BooleanSupplier)}.
-     */
     public Command percentDriveCommand(Supplier<Translation2d> translationPercent, DoubleSupplier omegaPercent) {
         return percentDriveCommand(translationPercent, omegaPercent, () -> true);
     }
 
-    /**
-     * Drives from inputs given as fractions of max speed. Stops when it ends.
-     *
-     * @param translationPercent x (forward) and y (left), each -1 to 1
-     * @param omegaPercent turn rate, -1 to 1, counterclockwise positive
-     * @param fieldRelative if true, forward means away from the driver instead of robot forward
-     */
     public Command percentDriveCommand(
             Supplier<Translation2d> translationPercent, DoubleSupplier omegaPercent, BooleanSupplier fieldRelative) {
         return run(() -> {
@@ -331,7 +291,6 @@ public class Drivetrain extends SubsystemBase {
                 .withName("PercentDriveCommand");
     }
 
-    /** Standard field-relative driving: left stick moves, right stick X turns. 10% deadzone on both. */
     public Command teleopDriveCommand(XboxController controller) {
         return percentDriveCommand(
                         () -> JoystickUtil.deadzonedJoystickTranslation(
@@ -340,7 +299,6 @@ public class Drivetrain extends SubsystemBase {
                 .withName("TeleopDriveCommand");
     }
 
-    /** Same as {@link #teleopDriveCommand(XboxController)} for an {@link EnvisionController}. */
     public Command teleopDriveCommand(EnvisionController controller) {
         return percentDriveCommand(
                         () -> JoystickUtil.deadzonedJoystickTranslation(
@@ -349,10 +307,6 @@ public class Drivetrain extends SubsystemBase {
                 .withName("TeleopDriveCommand");
     }
 
-    /**
-     * Drives with the left stick while automatically turning to face {@code heading}. Ends as soon as
-     * the driver moves the right stick.
-     */
     public Command teleopDriveWithHeadingCommand(EnvisionController controller, Supplier<Rotation2d> heading) {
         return percentDriveCommand(
                         () -> JoystickUtil.deadzonedJoystickTranslation(
@@ -370,7 +324,6 @@ public class Drivetrain extends SubsystemBase {
                 .until(() -> Math.abs(controller.getRightX()) >= 0.1);
     }
 
-    /** @return a drivetrain using the real TalonFX modules and Pigeon 2. Warns if not on a real robot. */
     public static Drivetrain createReal() {
         if (Constants.CURRENT_MODE != Constants.Mode.REAL)
             DriverStation.reportWarning("Using real drivetrain on simulated robot", false);
@@ -381,10 +334,6 @@ public class Drivetrain extends SubsystemBase {
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
     }
-    /**
-     * @return a drivetrain whose hardware calls all do nothing, for running code without a drivebase.
-     *     Warns if used on a real robot.
-     */
     public static Drivetrain createDummy() {
         if (Constants.CURRENT_MODE == Constants.Mode.REAL)
             DriverStation.reportWarning("Using dummy drivetrain on real robot", false);

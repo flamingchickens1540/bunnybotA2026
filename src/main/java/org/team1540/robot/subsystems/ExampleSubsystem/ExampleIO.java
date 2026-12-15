@@ -2,7 +2,6 @@ package org.team1540.robot.subsystems.ExampleSubsystem;
 
 import org.littletonrobotics.junction.AutoLog;
 
-/** Template hardware abstraction for new subsystems. */
 public interface ExampleIO {
     @AutoLog
     class ExampleInputs {

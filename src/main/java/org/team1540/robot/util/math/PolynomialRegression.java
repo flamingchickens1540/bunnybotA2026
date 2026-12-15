@@ -6,7 +6,6 @@ import Jama.QRDecomposition;
 // NOTE: This file is available at
 // http://algs4.cs.princeton.edu/14analysis/PolynomialRegression.java.html
 
-/** Least-squares polynomial fit, from Princeton's algs4. Used by feedforward characterization. */
 public class PolynomialRegression implements Comparable<PolynomialRegression> {
     private final String variableName;
     private int degree;
