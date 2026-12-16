@@ -10,6 +10,7 @@ import java.util.*;
 import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.FieldConstants;
 import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
+import org.team1540.robot.util.AllianceFlipUtil;
 import org.team1540.robot.util.LoggedTunableNumber;
 import org.team1540.robot.util.RobotState;
 
@@ -162,16 +163,17 @@ public class AutoAlignCommands {
     // Bottom left, facing up
     private static Pose2d corner1 = new Pose2d(
             FieldConstants.aprilTagLayout.getFieldLength() / 2
-                    + Units.inchesToMeters(MINI_FIELD_WIDTH_INCHES / 2 + CONE_WIDTH_INCHES)
+                    + Units.inchesToMeters(MINI_FIELD_WIDTH_INCHES / 2 + 1.5 * CONE_WIDTH_INCHES)
                     + DRIVEBASE_RADIUS,
-            FieldConstants.aprilTagLayout.getFieldWidth() / 2 - Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2),
+            FieldConstants.aprilTagLayout.getFieldWidth() / 2
+                    - Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2 + CONE_WIDTH_INCHES / 2),
             Rotation2d.k180deg);
 
     // Bottom right, facing left
     private static Pose2d corner2 = new Pose2d(
             FieldConstants.aprilTagLayout.getFieldLength() / 2 + Units.inchesToMeters(MINI_FIELD_WIDTH_INCHES / 2),
             FieldConstants.aprilTagLayout.getFieldWidth() / 2
-                    + Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2 + CONE_WIDTH_INCHES)
+                    + Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2 + CONE_WIDTH_INCHES / 2)
                     + DRIVEBASE_RADIUS,
             Rotation2d.kCW_90deg);
 
@@ -195,6 +197,9 @@ public class AutoAlignCommands {
 
         ArrayList<Pose2d> pickupPoses = new ArrayList<>();
 
+        for (Pose2d pose : pickupPoses) {
+            pose = AllianceFlipUtil.apply(pose);
+        }
         ArrayList<Pose2d> corners = new ArrayList<>(List.of(corner1, corner2, corner3, corner4));
 
         for (int side = 0; side < corners.size(); side++) {
@@ -208,7 +213,7 @@ public class AutoAlignCommands {
                 NUMBER_OF_CONES = 11;
             }
 
-            int start = side < 2 ? 0 : 1;
+            int start = (side == 1 || side == 2) ? 0 : 1;
 
             for (int i = start; i < NUMBER_OF_CONES; i += 2) {
                 pickupPoses.add(corner.transformBy(
