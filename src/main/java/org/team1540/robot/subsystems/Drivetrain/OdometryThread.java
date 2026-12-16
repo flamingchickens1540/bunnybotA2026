@@ -15,14 +15,6 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.DoubleSupplier;
 import org.team1540.robot.generated.TunerConstants;
 
-/**
- * Provides an interface for asynchronously reading high-frequency measurements to a set of queues.
- *
- * <p>This version is intended for Phoenix 6 devices on both the RIO and CANivore buses. When using
- * a CANivore, the thread uses the "waitForAll" blocking method to enable more consistent sampling.
- * This also allows Phoenix Pro users to benefit from lower latency between devices using CANivore
- * time synchronization.
- */
 public class OdometryThread extends Thread {
     private final Lock signalsLock = new ReentrantLock(); // Prevents conflicts when registering signals
     private BaseStatusSignal[] phoenixSignals = new BaseStatusSignal[0];
@@ -53,7 +45,6 @@ public class OdometryThread extends Thread {
         }
     }
 
-    /** Registers a Phoenix signal to be read from the thread. */
     public Queue<Double> registerSignal(StatusSignal<Angle> signal) {
         Queue<Double> queue = new ArrayBlockingQueue<>(20);
         signalsLock.lock();
@@ -71,7 +62,6 @@ public class OdometryThread extends Thread {
         return queue;
     }
 
-    /** Registers a generic signal to be read from the thread. */
     public Queue<Double> registerSignal(DoubleSupplier signal) {
         Queue<Double> queue = new ArrayBlockingQueue<>(20);
         signalsLock.lock();
@@ -86,7 +76,6 @@ public class OdometryThread extends Thread {
         return queue;
     }
 
-    /** Returns a new queue that returns timestamp values for each sample. */
     public Queue<Double> makeTimestampQueue() {
         Queue<Double> queue = new ArrayBlockingQueue<>(20);
         Drivetrain.odometryLock.lock();
@@ -99,7 +88,7 @@ public class OdometryThread extends Thread {
     }
 
     @Override
-    public void run() { // what happens when you run thread.start
+    public void run() {
         while (true) {
             // Wait for updates from all signals
             signalsLock.lock();

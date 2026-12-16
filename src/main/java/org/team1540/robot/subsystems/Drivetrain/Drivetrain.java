@@ -28,6 +28,7 @@ import java.util.function.Supplier;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.Constants;
+import org.team1540.robot.RobotState;
 import org.team1540.robot.generated.TunerConstants;
 // import org.team1540.robot.util.AllianceFlipUtil;
 import org.team1540.robot.util.*;
@@ -206,7 +207,6 @@ public class Drivetrain extends SubsystemBase {
         LoggedTracer.record("Drivetrain");
     }
 
-    /** Runs the drivetrain at the given velocity */
     public void runVelocity(ChassisSpeeds velocity) {
         SwerveModuleState[] setpoints =
                 kinematics.toSwerveModuleStates(ChassisSpeeds.discretize(velocity, Constants.LOOP_PERIOD_SECS));
@@ -218,13 +218,11 @@ public class Drivetrain extends SubsystemBase {
         Logger.recordOutput("Drivetrain/SwerveStates/Setpoints", setpoints);
     }
 
-    /** Runs the drivetrain such that it follows the given trajectory sample */
     public void followTrajectory(SwerveSample trajectorySample) {
         RobotState.getInstance().setTrajectoryTarget(trajectorySample.getPose());
         runVelocity(trajectoryController.calculate(RobotState.getInstance().getEstimatedPose(), trajectorySample));
     }
 
-    /** Align all modules forward and runs the drive at the given open-loop input for FF characterization*/
     public void runCharacterization(double input) {
         for (Module module : modules) {
             module.runCharacterization(input);
@@ -243,12 +241,10 @@ public class Drivetrain extends SubsystemBase {
                 .toArray();
     }
 
-    /** Stops the drivetrain */
     public void stop() {
         runVelocity(new ChassisSpeeds());
     }
 
-    /** Stops the drivetrain with wheels pointed in an X pattern */
     public void stopWithX() {
         Rotation2d[] headings = new Rotation2d[4];
         Translation2d[] modulePositions = getModuleTranslations();
@@ -266,13 +262,11 @@ public class Drivetrain extends SubsystemBase {
         return states;
     }
 
-    /** Zeros the drivetrain's field orientation based on the robot's estimated heading */
     public void zeroFieldOrientation() {
         fieldOrientationOffset = rawGyroRotation.minus(
                 AllianceFlipUtil.apply(RobotState.getInstance().getRobotHeading()));
     }
 
-    /** Manually zero the drivetrain's field orientation to where the robot is pointing*/
     public void zeroFieldOrientationManual() {
         fieldOrientationOffset = rawGyroRotation;
     }
@@ -280,7 +274,7 @@ public class Drivetrain extends SubsystemBase {
     public void setBrakeMode(boolean enabled) {
         for (Module module : modules) module.setBrakeMode(enabled);
     }
-    // omega percent is how much its turning
+
     public Command percentDriveCommand(Supplier<Translation2d> translationPercent, DoubleSupplier omegaPercent) {
         return percentDriveCommand(translationPercent, omegaPercent, () -> true);
     }
@@ -345,7 +339,7 @@ public class Drivetrain extends SubsystemBase {
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
     }
-    // TODO: What does this function do? Does it just make a blank drivetrain if there is no current drivetrain?
+
     public static Drivetrain createDummy() {
         if (Constants.CURRENT_MODE == Constants.Mode.REAL)
             DriverStation.reportWarning("Using dummy drivetrain on real robot", false);

@@ -8,7 +8,7 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import org.team1540.robot.generated.TunerConstants;
 
 public class DrivetrainConstants {
-    public static final double ODOMETRY_FREQUENCY = 250.0; // How many times per second
+    public static final double ODOMETRY_FREQUENCY = 250.0;
     public static final CANBus CAN_BUS = TunerConstants.kCANBus;
 
     public static final double DRIVEBASE_RADIUS = Math.max(

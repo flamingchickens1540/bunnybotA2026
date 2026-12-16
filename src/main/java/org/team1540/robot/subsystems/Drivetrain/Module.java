@@ -69,7 +69,6 @@ public class Module {
         turnEncoderDisconnectedAlert.set(!inputs.turnEncoderConnected);
     }
 
-    /** Runs the module with the specified setpoint state. Mutates the state to optimize it. */
     public void runSetpoint(SwerveModuleState state) {
         // Optimize velocity setpoint
         state.optimize(getTurnAngle());
@@ -80,64 +79,52 @@ public class Module {
         io.setTurnPosition(state.angle);
     }
 
-    /** Runs the module with the specified output while controlling to zero degrees. */
     public void runCharacterization(double output) {
         io.setDriveOpenLoop(output);
         io.setTurnPosition(Rotation2d.kZero);
     }
 
-    /** Disables all outputs to motors. */
     public void stop() {
         io.setDriveOpenLoop(0.0);
         io.setTurnOpenLoop(0.0);
     }
 
-    /** Returns the current turn angle of the module. */
     public Rotation2d getTurnAngle() {
         return inputs.turnPosition;
     }
 
-    /** Returns the current drive position of the module in meters. */
     public double getDrivePositionMeters() {
         return inputs.drivePositionRads * constants.WheelRadius;
     }
 
-    /** Returns the current drive velocity of the module in meters per second. */
     public double getDriveVelocityMetersPerSec() {
         return inputs.driveVelocityRadPerSec * constants.WheelRadius;
     }
 
-    /** Returns the module position (turn angle and drive position). */
     public SwerveModulePosition getPosition() {
         return new SwerveModulePosition(getDrivePositionMeters(), getTurnAngle());
     }
 
-    /** Returns the module state (turn angle and drive velocity). */
     public SwerveModuleState getState() {
         return new SwerveModuleState(getDriveVelocityMetersPerSec(), getTurnAngle());
     }
 
-    /** Returns the module positions received this cycle. */
     public SwerveModulePosition[] getOdometryPositions() {
         return odometryPositions;
     }
 
-    /** Returns the timestamps of the samples received this cycle. */
     public double[] getOdometryTimestamps() {
         return inputs.odometryTimestamps;
     }
 
-    /** Returns the module position in radians. */
     public double getWheelRadiusCharacterizationPosition() {
         return inputs.drivePositionRads;
     }
 
-    /** Returns the module velocity in rotations/sec (Phoenix native units). */
     public double getFFCharacterizationVelocity() {
         return Units.radiansToRotations(inputs.driveVelocityRadPerSec);
     }
 
-    /** Sets the neutral mode of all motors. */
     public void setBrakeMode(boolean enabled) {
         io.setBrakeMode(enabled);
     }

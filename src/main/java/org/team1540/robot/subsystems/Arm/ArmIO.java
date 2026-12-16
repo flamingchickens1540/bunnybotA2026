@@ -20,13 +20,15 @@ public interface ArmIO {
 
     default void setArmFF(double kS, double kV, double kG) {}
 
-    default void setArmSetpoint(Rotation2d rotations) {}
+    default void moveToPosition(Rotation2d rotations) {}
 
-    default void resetArmPosition(Rotation2d rotations) {}
+    default void zeroToPosition(Rotation2d rotations) {}
 
     default void setArmVoltage(double voltage) {}
 
     default void updateInputs(ArmIOInputs inputs) {}
 
     default void setBrakeMode(boolean isBrakeMode) {}
+
+    default void setSoftwareLimits(boolean state) {}
 }

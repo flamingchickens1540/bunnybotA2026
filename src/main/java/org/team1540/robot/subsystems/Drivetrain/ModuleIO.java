@@ -29,21 +29,15 @@ public interface ModuleIO {
         public Rotation2d[] odometryTurnPositions = new Rotation2d[] {};
     }
 
-    /** Updates the set of loggable inputs. */
     default void updateInputs(ModuleIOInputs inputs) {}
 
-    /** Run the drive motor at the specified open loop value. */
     default void setDriveOpenLoop(double output) {}
 
-    /** Run the turn motor at the specified open loop value. */
     default void setTurnOpenLoop(double output) {}
 
-    /** Run the drive motor at the specified velocity. */
     default void setDriveVelocity(double velocityRadPerSec) {}
 
-    /** Run the turn motor to the specified rotation. */
     default void setTurnPosition(Rotation2d rotation) {}
 
-    /** Sets the neutral mode of the drive and turn motors */
     default void setBrakeMode(boolean enabled) {}
 }
