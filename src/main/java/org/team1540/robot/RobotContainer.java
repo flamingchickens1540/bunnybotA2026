@@ -16,16 +16,16 @@ public class RobotContainer {
     DriverControls driverControls;
     Superstructure superstructure;
 
-    private final Drivetrain drivetrain;
-    private final MechanismVisualizer mechanismVisualizer;
+   Drivetrain drivetrain;
+    MechanismVisualizer mechanismVisualizer;
 
     public RobotContainer(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
-    Drivetrain drivetrain;
-    Arm arm;
-    Elevator elevator;
-    Intake intake;
-    Wrist wrist;
+    }
+        Arm arm;
+        Elevator elevator;
+        Intake intake;
+        Wrist wrist;
 
     public RobotContainer() {
         drivetrain = Drivetrain.createReal();
