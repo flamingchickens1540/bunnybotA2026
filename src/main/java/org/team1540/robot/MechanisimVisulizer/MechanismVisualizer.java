@@ -27,9 +27,9 @@ import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import org.littletonrobotics.junction.Logger;
+import org.team1540.robot.RobotState;
 import org.team1540.robot.commands.AutoScoreCommands;
 import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
-import org.team1540.robot.util.RobotState;
 
 public class MechanismVisualizer {
     // 18lb total carriage

@@ -9,10 +9,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 import java.util.*;
 import org.littletonrobotics.junction.Logger;
 import org.team1540.robot.FieldConstants;
+import org.team1540.robot.RobotState;
 import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
 import org.team1540.robot.util.AllianceFlipUtil;
 import org.team1540.robot.util.LoggedTunableNumber;
-import org.team1540.robot.util.RobotState;
 
 public class AutoAlignCommands {
     public static double APRILTAG_TO_CONE_CENTER_DISTANCE = Units.inchesToMeters(7.5);

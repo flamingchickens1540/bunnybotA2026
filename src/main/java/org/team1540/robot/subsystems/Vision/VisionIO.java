@@ -24,7 +24,12 @@ public abstract class VisionIO {
             Pose3d poseMeters, int numTagsSeen, double avgTagDistance, double timeStampSecs, double ambiguity) {}
 
     public record SingleTagObservation(
-            int id, Transform3d cameraPosition, Rotation2d yaw, Rotation2d pitch, double distanceMeters) {}
+            int id,
+            Transform3d cameraPosition,
+            Rotation2d yaw,
+            Rotation2d pitch,
+            double distanceMeters,
+            double timeStampSecs) {}
 
     public void updateInputs(VisionIOInputs inputs) {}
 }

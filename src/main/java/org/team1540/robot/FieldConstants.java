@@ -11,6 +11,8 @@ import java.util.List;
 
 public class FieldConstants {
 
+    public static final int aprilTagCount = 12;
+
     public static final AprilTagFieldLayout aprilTagLayout = loadLayout();
 
     private static AprilTagFieldLayout loadLayout() {
@@ -41,6 +43,7 @@ public class FieldConstants {
             throw new RuntimeException(e);
         }
     }
+
     public static double fieldLength = 16.722;
     public static double fieldWidth = 8.026;
 }

@@ -3,7 +3,6 @@ package org.team1540.robot;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import org.team1540.robot.MechanisimVisulizer.MechanismVisualizer;
-import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
 import org.team1540.robot.controls.DriverControls;
 import org.team1540.robot.subsystems.Arm.Arm;
 import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
@@ -16,16 +15,20 @@ public class RobotContainer {
     DriverControls driverControls;
     Superstructure superstructure;
 
-   Drivetrain drivetrain;
+    Drivetrain drivetrain;
     MechanismVisualizer mechanismVisualizer;
 
     public RobotContainer(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
+        if (Constants.CURRENT_MODE == Constants.Mode.SIM) {
+            this.mechanismVisualizer = new MechanismVisualizer(drivetrain);
+        }
     }
-        Arm arm;
-        Elevator elevator;
-        Intake intake;
-        Wrist wrist;
+
+    Arm arm;
+    Elevator elevator;
+    Intake intake;
+    Wrist wrist;
 
     public RobotContainer() {
         drivetrain = Drivetrain.createReal();
@@ -38,7 +41,9 @@ public class RobotContainer {
         configureButtonBindings();
         configureAutoRoutines();
 
-        mechanismVisualizer = Constants.CURRENT_MODE == Constants.Mode.SIM ? new MechanismVisualizer(drivetrain) : null;
+        if (Constants.CURRENT_MODE == Constants.Mode.SIM) {
+            this.mechanismVisualizer = new MechanismVisualizer(drivetrain);
+        }
     }
 
     private void configureButtonBindings() {

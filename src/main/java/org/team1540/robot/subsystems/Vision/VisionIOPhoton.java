@@ -62,7 +62,8 @@ public class VisionIOPhoton extends VisionIO {
                         target.getBestCameraToTarget(),
                         Rotation2d.fromDegrees(target.getYaw()),
                         Rotation2d.fromDegrees(target.getPitch()),
-                        target.getBestCameraToTarget().getTranslation().getNorm()));
+                        target.getBestCameraToTarget().getTranslation().getNorm(),
+                        result.getTimestampSeconds()));
                 lastSeenTagIds.add(target.getFiducialId());
             }
         }
