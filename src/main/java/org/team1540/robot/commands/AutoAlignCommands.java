@@ -166,14 +166,15 @@ public class AutoAlignCommands {
                     + Units.inchesToMeters(MINI_FIELD_WIDTH_INCHES / 2 + 1.5 * CONE_WIDTH_INCHES)
                     + DRIVEBASE_RADIUS,
             FieldConstants.aprilTagLayout.getFieldWidth() / 2
-                    - Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2 + CONE_WIDTH_INCHES / 2),
+                    - Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2 + 0.75 * CONE_WIDTH_INCHES),
             Rotation2d.k180deg);
 
     // Bottom right, facing left
     private static Pose2d corner2 = new Pose2d(
-            FieldConstants.aprilTagLayout.getFieldLength() / 2 + Units.inchesToMeters(MINI_FIELD_WIDTH_INCHES / 2),
+            FieldConstants.aprilTagLayout.getFieldLength() / 2
+                    + Units.inchesToMeters(MINI_FIELD_WIDTH_INCHES / 2 + 0.75 * CONE_WIDTH_INCHES),
             FieldConstants.aprilTagLayout.getFieldWidth() / 2
-                    + Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2 + CONE_WIDTH_INCHES / 2)
+                    + Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2 + CONE_WIDTH_INCHES)
                     + DRIVEBASE_RADIUS,
             Rotation2d.kCW_90deg);
 
@@ -182,14 +183,16 @@ public class AutoAlignCommands {
             FieldConstants.aprilTagLayout.getFieldLength() / 2
                     - Units.inchesToMeters(MINI_FIELD_WIDTH_INCHES / 2 + CONE_WIDTH_INCHES)
                     - DRIVEBASE_RADIUS,
-            FieldConstants.aprilTagLayout.getFieldWidth() / 2 + Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2),
+            FieldConstants.aprilTagLayout.getFieldWidth() / 2
+                    + Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2 + CONE_WIDTH_INCHES * 0.25),
             Rotation2d.kZero);
 
     // Top left, facing right
     private static Pose2d corner4 = new Pose2d(
-            FieldConstants.aprilTagLayout.getFieldLength() / 2 - Units.inchesToMeters(MINI_FIELD_WIDTH_INCHES / 2),
+            FieldConstants.aprilTagLayout.getFieldLength() / 2
+                    - Units.inchesToMeters(MINI_FIELD_WIDTH_INCHES / 2 + 0.25 * CONE_WIDTH_INCHES),
             FieldConstants.aprilTagLayout.getFieldWidth() / 2
-                    - Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2 + CONE_WIDTH_INCHES)
+                    - Units.inchesToMeters(MINI_FIELD_LENGTH_INCHES / 2 + 1.5 * CONE_WIDTH_INCHES)
                     - DRIVEBASE_RADIUS,
             Rotation2d.kCCW_90deg);
 
@@ -197,10 +200,11 @@ public class AutoAlignCommands {
 
         ArrayList<Pose2d> pickupPoses = new ArrayList<>();
 
-        for (Pose2d pose : pickupPoses) {
-            pose = AllianceFlipUtil.apply(pose);
-        }
         ArrayList<Pose2d> corners = new ArrayList<>(List.of(corner1, corner2, corner3, corner4));
+
+        for (Pose2d corner : corners) {
+            corner = AllianceFlipUtil.apply(corner);
+        }
 
         for (int side = 0; side < corners.size(); side++) {
             Pose2d corner = corners.get(side);
@@ -216,8 +220,12 @@ public class AutoAlignCommands {
             int start = (side == 1 || side == 2) ? 0 : 1;
 
             for (int i = start; i < NUMBER_OF_CONES; i += 2) {
+                double offset = 0;
+                if (i > 5 || NUMBER_OF_CONES == 13) {
+                    offset = Units.inchesToMeters(CONE_WIDTH_INCHES * 0.5);
+                }
                 pickupPoses.add(corner.transformBy(
-                        new Transform2d(0, -i * Units.inchesToMeters(CONE_WIDTH_INCHES), Rotation2d.kZero)));
+                        new Transform2d(0, -i * Units.inchesToMeters(CONE_WIDTH_INCHES) + offset, Rotation2d.kZero)));
             }
         }
 
@@ -291,10 +299,6 @@ public class AutoAlignCommands {
                     Pose2d poseEstimate = RobotState.getInstance().getEstimatedPose();
                     Pose2d target = getPickupDriveTarget(poseEstimate);
                     Logger.recordOutput("AutoAlign/DriveTarget", target);
-                    Logger.recordOutput("AutoAlign/corner1", corner1);
-                    Logger.recordOutput("AutoAlign/corner2", corner2);
-                    Logger.recordOutput("AutoAlign/corner3", corner3);
-                    Logger.recordOutput("AutoAlign/corner4", corner4);
                     return target;
                 },
                 () -> RobotState.getInstance().getEstimatedPose());
