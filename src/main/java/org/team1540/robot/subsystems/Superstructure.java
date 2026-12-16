@@ -22,29 +22,22 @@ public class Superstructure extends SubsystemBase {
     public static final double WRIST_GROUND_OFFSET_DEG = -90;
 
     public enum SuperstructureState {
-        STOW(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90), Intake.IntakeState.STILL),
-        STOW_CONE(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90), Intake.IntakeState.HOLD_NORMAL),
-        STOW_TIPPED_CONE(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(270), Intake.IntakeState.HOLD_TIPPED),
-        DROP_NORMAL(48.1, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(0), Intake.IntakeState.OUTTAKE_NORMAL),
-        DROP_INVERSE(40, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190), Intake.IntakeState.OUTTAKE_TIPPED),
-        INTAKE_TIPPED(
-                1.3, Rotation2d.fromDegrees(-38.7), Rotation2d.fromDegrees(104), Intake.IntakeState.INTAKE_TIPPED),
-        INTAKE(5, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(180), Intake.IntakeState.INTAKE_NORMAL);
+        STOW(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90)),
+        STOW_CONE(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90)),
+        STOW_TIPPED_CONE(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(270)),
+        DROP_TIPPED(48.1, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(0)),
+        DROP_NORMAL(40, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190)),
+        INTAKE_TIPPED(1.3, Rotation2d.fromDegrees(-38.7), Rotation2d.fromDegrees(104)),
+        INTAKE(5, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(180));
 
         public final double elevatorHeightInches;
         public final Rotation2d armAngle;
         public final Rotation2d wristAngle;
-        public final Intake.IntakeState intakeState;
 
-        SuperstructureState(
-                double elevatorHeightInches,
-                Rotation2d armAngle,
-                Rotation2d wristAngle,
-                Intake.IntakeState intakeState) {
+        SuperstructureState(double elevatorHeightInches, Rotation2d armAngle, Rotation2d wristAngle) {
             this.elevatorHeightInches = elevatorHeightInches;
             this.armAngle = armAngle;
             this.wristAngle = wristAngle;
-            this.intakeState = intakeState;
         }
 
         public Translation2d endEffectorPosition() {
@@ -72,12 +65,10 @@ public class Superstructure extends SubsystemBase {
         return state;
     }
 
-    public Command goAndAct(SuperstructureState thingy) {
+    public Command goTo(SuperstructureState thingy) {
         return Commands.defer(
-                () -> Commands.parallel(
-                        goToJoints(thingy.elevatorHeightInches, thingy.armAngle, thingy.wristAngle),
-                        intake.doState(thingy.intakeState)),
-                Set.of(elevator, arm, wrist, intake));
+                () -> Commands.parallel(goToJoints(thingy.elevatorHeightInches, thingy.armAngle, thingy.wristAngle)),
+                Set.of(elevator, arm, wrist));
     }
 
     public Command goToJoints(double elevatorHeightInches, Rotation2d armAngle, Rotation2d wristAngle) {
@@ -109,5 +100,40 @@ public class Superstructure extends SubsystemBase {
     private Translation2d calculateIK() {
         return forwardKinematics(Units.metersToInches(elevator.getPosition()), arm.getPosition())
                 .times(0.0254);
+    }
+
+    public Command intakeNormal() {
+        return Commands.parallel(goTo(SuperstructureState.INTAKE), intake.intakeNormal());
+    }
+
+    public Command intakeTipped() {
+        return Commands.parallel(goTo(SuperstructureState.INTAKE_TIPPED), intake.intakeTipped());
+    }
+
+    public Command stow() {
+        return goTo(SuperstructureState.STOW);
+    }
+
+    public Command stowConeNormal() {
+        return Commands.parallel(goTo(SuperstructureState.STOW_CONE), intake.doState(Intake.IntakeState.HOLD_NORMAL));
+    }
+
+    public Command stowConeTipped() {
+        return Commands.parallel(
+                goTo(SuperstructureState.STOW_TIPPED_CONE), intake.doState(Intake.IntakeState.HOLD_TIPPED));
+    }
+
+    public Command dropNormal() {
+        return Commands.sequence(
+                goTo(SuperstructureState.DROP_TIPPED),
+                Commands.waitSeconds(0.3),
+                intake.doState(Intake.IntakeState.OUTTAKE_NORMAL));
+    }
+
+    public Command dropTipped() {
+        return Commands.sequence(
+                goTo(SuperstructureState.DROP_TIPPED),
+                Commands.waitSeconds(0.3),
+                intake.doState(Intake.IntakeState.OUTTAKE_TIPPED));
     }
 }

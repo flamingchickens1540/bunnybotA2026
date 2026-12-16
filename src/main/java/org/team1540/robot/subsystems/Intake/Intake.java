@@ -47,45 +47,17 @@ public class Intake extends SubsystemBase {
         LoggedTracer.record("Intake");
     }
 
-    //    public void intake() {
-    //        io.setIntakeVoltage(IntakeConstants.intakeVolts);
-    //    }
-    //
-    //    public void outtake() {
-    //        io.setIntakeVoltage(IntakeConstants.outtakeVolts);
-    //    }
-    //
-    //    public void intakeTipped() {
-    //        io.setIntakeVoltage(IntakeConstants.tippedIntakeVolts);
-    //    }
-    //
-    //    public void outtakeTipped() {
-    //        io.setIntakeVoltage(IntakeConstants.tippedOuttakeVolts);
-    //    }
-    //
-    //    public void holdCone() {
-    //        io.setIntakeVoltage(IntakeConstants.holdVolts);
-    //    }
-    //
-    //    public void holdConeTipped() {
-    //        io.setIntakeVoltage(IntakeConstants.tippedHoldVolts);
-    //    }
-    //
-    //    public Command outtakeCommand() {
-    //        return Commands.run(this::outtake, this).finallyDo(this::stop);
-    //    }
-    //
-    //    public Command outtakeTippedCommand() {
-    //        return Commands.run(this::outtakeTipped, this).finallyDo(this::stop);
-    //    }
-    //
-    //    public Command intakeHoldCommand() {
-    //        return Commands.startEnd(this::intake, this::holdCone, this);
-    //    }
-    //
-    //    public Command intakeTippedHoldCommand() {
-    //        return Commands.startEnd(this::intakeTipped, this::holdConeTipped, this);
-    //    }
+    public Command intakeNormal() {
+        return doState(IntakeState.INTAKE_NORMAL)
+                .until(() -> Math.abs(inputs.intakeStatorCurrentAmps) > 25)
+                .andThen(doState(IntakeState.HOLD_NORMAL));
+    }
+
+    public Command intakeTipped() {
+        return doState(IntakeState.INTAKE_TIPPED)
+                .until(() -> Math.abs(inputs.intakeStatorCurrentAmps) > 25)
+                .andThen(doState(IntakeState.HOLD_TIPPED));
+    }
 
     public void stop() {
         io.setIntakeVoltage(0);
@@ -101,10 +73,6 @@ public class Intake extends SubsystemBase {
 
     public void setBrakeMode(boolean isBrakeMode) {
         io.setBrakeMode(isBrakeMode);
-    }
-
-    public boolean hasCone() {
-        return false;
     }
 
     public static Intake createReal() {
