@@ -73,6 +73,10 @@ public class Vision extends SubsystemBase {
                     .mapToObj(tagID ->
                             FieldConstants.aprilTagLayout.getTagPose(tagID).orElse(Pose3d.kZero))
                     .toList());
+
+            for (VisionIO.SingleTagObservation observation : cameraInputs[i].singleTagObs) {
+                robotState.addSingleTagMeasurement(observation);
+            }
         }
 
         // Logging yayyy
