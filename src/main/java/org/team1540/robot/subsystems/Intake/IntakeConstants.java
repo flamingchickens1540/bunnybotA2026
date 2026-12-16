@@ -11,11 +11,7 @@ public final class IntakeConstants {
     // so the tipped voltages are the upright ones negated.
     public static final double intakeVolts = 6;
     public static final double outtakeVolts = -6;
-    public static final double holdVolts = 1;
-
-    public static final double tippedIntakeVolts = -intakeVolts;
-    public static final double tippedOuttakeVolts = -outtakeVolts;
-    public static final double tippedHoldVolts = -holdVolts;
+    public static final double holdVolts = 0.5;
 
     public static final double intakeSupplyLimitAmps = 40;
     public static final boolean supplyCurrentLimitEnabled = true;

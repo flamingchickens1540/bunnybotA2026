@@ -23,11 +23,11 @@ public class Superstructure extends SubsystemBase {
 
     public enum SuperstructureState {
         STOW(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90)),
-        STOW_CONE(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90)),
-        STOW_TIPPED_CONE(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(270)),
+        STOW_CONE(1, Rotation2d.fromDegrees(70), Rotation2d.fromDegrees(278)),
+        STOW_TIPPED_CONE(1, Rotation2d.fromDegrees(90), Rotation2d.fromDegrees(90)),
         DROP_TIPPED(48.1, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(0)),
         DROP_NORMAL(40, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190)),
-        INTAKE_TIPPED(1.3, Rotation2d.fromDegrees(-38.7), Rotation2d.fromDegrees(104)),
+        INTAKE_TIPPED(5.5, Rotation2d.fromDegrees(-50), Rotation2d.fromDegrees(70)),
         INTAKE(5, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(180));
 
         public final double elevatorHeightInches;
@@ -125,7 +125,7 @@ public class Superstructure extends SubsystemBase {
 
     public Command dropNormal() {
         return Commands.sequence(
-                goTo(SuperstructureState.DROP_TIPPED),
+                goTo(SuperstructureState.DROP_NORMAL),
                 Commands.waitSeconds(0.3),
                 intake.doState(Intake.IntakeState.OUTTAKE_NORMAL));
     }
