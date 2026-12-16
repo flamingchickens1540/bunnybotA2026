@@ -41,6 +41,7 @@ public class FieldConstants {
             throw new RuntimeException(e);
         }
     }
+
     public static double fieldLength = 16.722;
     public static double fieldWidth = 8.026;
 }

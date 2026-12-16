@@ -16,9 +16,6 @@ public class DriverControls {
     public final Trigger dropTipped;
     public final Trigger drop;
 
-    public final Trigger outtakeTipped;
-    public final Trigger outtake;
-
     public final Trigger zeroAll;
 
     public final Trigger stow;
@@ -36,13 +33,10 @@ public class DriverControls {
         zeroAll = controller.back();
 
         intakeTipped = controller.leftTrigger();
-        outtakeTipped = controller.rightTrigger();
+        dropTipped = controller.rightTrigger();
 
         intake = controller.leftBumper();
-        outtake = controller.rightBumper();
-
-        dropTipped = controller.povUp();
-        drop = controller.povDown();
+        drop = controller.rightBumper();
 
         stow = controller.a();
         stowConeNormal = controller.povLeft();
