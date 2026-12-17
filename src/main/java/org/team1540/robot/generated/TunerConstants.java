@@ -33,8 +33,8 @@ public class TunerConstants {
     // output type specified by SwerveModuleConstants.DriveMotorClosedLoopOutput
     private static final Slot0Configs driveGains =
             // Gains are in WHEEL rotations (ModuleHWConfigs sets SensorToMechanismRatio = drive gear ratio),
-            // so Tuner X's motor-rotation defaults (kP 0.1, kV 0.124) are scaled by the 6.027 gear ratio.
-            new Slot0Configs().withKP(0.6).withKI(0).withKD(0).withKS(0).withKV(0.747);
+            // so Tuner X's motor-rotation defaults (kP 0.1, kV 0.124) are scaled by the 7.031 gear ratio (MK5n R1).
+            new Slot0Configs().withKP(0.7).withKI(0).withKD(0).withKS(0).withKV(0.872);
 
     // The closed-loop output type to use for the steer motors;
     // This affects the PID/FF gains for the steer motors
@@ -81,13 +81,13 @@ public class TunerConstants {
     // Measured robot speed (m/s) at 12 V applied output;
     // This is NOT the desired max robot speed - see MaxSpeed in RobotContainer instead;
     // This needs to be tuned to your individual robot
-    public static final LinearVelocity kSpeedAt12Volts = MetersPerSecond.of(5.12);
+    public static final LinearVelocity kSpeedAt12Volts = MetersPerSecond.of(4.39);
 
     // Every 1 rotation of the azimuth results in kCoupleRatio drive motor turns;
     // This may need to be tuned to your individual robot
-    private static final double kCoupleRatio = 3.857142857142857;
+    private static final double kCoupleRatio = 4.5;
 
-    private static final double kDriveGearRatio = 6.026785714285714;
+    private static final double kDriveGearRatio = 7.03125;
     private static final double kSteerGearRatio = 26.09090909090909;
     private static final Distance kWheelRadius = Inches.of(2);
 

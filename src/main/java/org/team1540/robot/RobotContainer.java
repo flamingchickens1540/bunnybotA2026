@@ -51,17 +51,17 @@ public class RobotContainer {
 
         driverControls.zeroAll.onTrue(superstructure.zeroAll());
 
-        driverControls.intakeTipped.whileTrue(superstructure.intakeTipped());
-        driverControls.intake.whileTrue(superstructure.intakeNormal());
+        driverControls.intakeTipped.onTrue(superstructure.intakeTipped());
+        driverControls.intake.onTrue(superstructure.intakeNormal());
 
-        driverControls.dropTipped.whileTrue(superstructure.dropTipped());
-        driverControls.drop.whileTrue(superstructure.dropNormal());
+        driverControls.dropTipped.onTrue(superstructure.dropTipped());
+        driverControls.drop.onTrue(superstructure.dropNormal());
 
-        driverControls.stowConeNormal.whileTrue(superstructure.stowConeNormal());
-        driverControls.stow.whileTrue(superstructure.stow());
-        driverControls.stowConeTipped.whileTrue(superstructure.stowConeTipped());
+        driverControls.stowConeNormal.onTrue(superstructure.stowConeNormal());
+        driverControls.stow.onTrue(superstructure.stow());
+        driverControls.stowConeTipped.onTrue(superstructure.stowConeTipped());
 
-        driverControls.driveToAprilTag.whileTrue(AutoScoreCommands.alignAndScore(drivetrain));
+        driverControls.driveToAprilTag.onTrue(AutoScoreCommands.alignAndScore(drivetrain));
 
         drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(driverControls.controller.getHID()));
         driverControls.zeroDriveOrientation.onTrue(Commands.runOnce(() -> drivetrain.zeroFieldOrientationManual()));

@@ -28,7 +28,7 @@ public class Superstructure extends SubsystemBase {
         DROP_NORMAL(40, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190)),
         DROP_NORMAL_AGGRESSIVE(40, Rotation2d.fromDegrees(60), Rotation2d.fromDegrees(60)),
         INTAKE_TIPPED(5.5, Rotation2d.fromDegrees(-45), Rotation2d.fromDegrees(70)),
-        INTAKE(4.75, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(180));
+        INTAKE(4, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(180));
 
         public final double elevatorHeightInches;
         public final Rotation2d armAngle;
