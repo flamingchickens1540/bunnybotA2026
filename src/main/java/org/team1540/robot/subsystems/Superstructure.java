@@ -24,11 +24,11 @@ public class Superstructure extends SubsystemBase {
         STOW(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90)),
         STOW_CONE(1, Rotation2d.fromDegrees(70), Rotation2d.fromDegrees(278)),
         STOW_TIPPED_CONE(1, Rotation2d.fromDegrees(90), Rotation2d.fromDegrees(90)),
-        DROP_TIPPED(35, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(0)),
-        DROP_NORMAL(35, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190)),
-        DROP_NORMAL_AGGRESSIVE(35, Rotation2d.fromDegrees(60), Rotation2d.fromDegrees(60)),
+        DROP_TIPPED(40, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(0)),
+        DROP_NORMAL(40, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190)),
+        DROP_NORMAL_AGGRESSIVE(40, Rotation2d.fromDegrees(60), Rotation2d.fromDegrees(60)),
         INTAKE_TIPPED(5.5, Rotation2d.fromDegrees(-45), Rotation2d.fromDegrees(70)),
-        INTAKE(5, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(180));
+        INTAKE(4.75, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(180));
 
         public final double elevatorHeightInches;
         public final Rotation2d armAngle;
@@ -69,11 +69,23 @@ public class Superstructure extends SubsystemBase {
         return Commands.parallel(goToJoints(thingy.elevatorHeightInches, thingy.armAngle, thingy.wristAngle));
     }
 
+    public Command goToElev(SuperstructureState thingy) {
+        return Commands.parallel(goToJoints(thingy.elevatorHeightInches, thingy.armAngle, thingy.wristAngle));
+    }
+
     public Command goToJoints(double elevatorHeightInches, Rotation2d armAngle, Rotation2d wristAngle) {
         return Commands.parallel(
                 elevator.goToSetpoint(Units.inchesToMeters(elevatorHeightInches)),
                 arm.commandMoveToPosition(armAngle),
                 wrist.commandMoveToPosition(wristMotorAngle(armAngle, wristAngle)));
+    }
+
+    public Command goToJointElevFirst(double elevatorHeightInches, Rotation2d armAngle, Rotation2d wristAngle) {
+        return Commands.sequence(
+                elevator.goToSetpoint(Units.inchesToMeters(elevatorHeightInches)),
+                Commands.parallel(
+                    arm.commandMoveToPosition(armAngle),
+                    wrist.commandMoveToPosition(wristMotorAngle(armAngle, wristAngle))));
     }
 
     public static Rotation2d wristMotorAngle(Rotation2d armAngle, Rotation2d wristAngle) {
@@ -125,15 +137,15 @@ public class Superstructure extends SubsystemBase {
     }
 
     public Command dropNormal() {
-        return Commands.sequence(goTo(SuperstructureState.DROP_NORMAL), Commands.waitSeconds(0.3), intake.dropNormal());
+        return Commands.sequence(goToElev(SuperstructureState.DROP_NORMAL), Commands.waitSeconds(0.3), intake.dropNormal());
     }
 
     public Command dropNormalAggressive() {
         return Commands.sequence(
-                goTo(SuperstructureState.DROP_NORMAL_AGGRESSIVE), Commands.waitSeconds(0.3), intake.dropNormal());
+                goToElev(SuperstructureState.DROP_NORMAL_AGGRESSIVE), Commands.waitSeconds(0.3), intake.dropNormal());
     }
 
     public Command dropTipped() {
-        return Commands.sequence(goTo(SuperstructureState.DROP_TIPPED), Commands.waitSeconds(0.3), intake.dropTipped());
+        return Commands.sequence(goToElev(SuperstructureState.DROP_TIPPED), Commands.waitSeconds(0.3), intake.dropTipped());
     }
 }

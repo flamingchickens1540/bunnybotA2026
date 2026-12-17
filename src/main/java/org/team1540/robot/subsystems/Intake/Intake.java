@@ -51,12 +51,17 @@ public class Intake extends SubsystemBase {
         return doState(IntakeState.INTAKE_NORMAL)
                 .andThen(Commands.waitSeconds(0.1))
                 .andThen(Commands.waitUntil(() -> Math.abs(inputs.intakeStatorCurrentAmps) > 25))
+                .andThen(Commands.waitSeconds(0.3))
+                .andThen(Commands.waitUntil(() -> Math.abs(inputs.intakeStatorCurrentAmps) > 25))
                 .andThen(doState(IntakeState.HOLD_NORMAL));
     }
     // 95 70
+    // elev up
     public Command intakeTipped() {
         return doState(IntakeState.INTAKE_TIPPED)
                 .andThen(Commands.waitSeconds(0.1))
+                .andThen(Commands.waitUntil(() -> Math.abs(inputs.intakeStatorCurrentAmps) > 25))
+                .andThen(Commands.waitSeconds(0.3))
                 .andThen(Commands.waitUntil(() -> Math.abs(inputs.intakeStatorCurrentAmps) > 25))
                 .andThen(doState(IntakeState.HOLD_TIPPED));
     }
