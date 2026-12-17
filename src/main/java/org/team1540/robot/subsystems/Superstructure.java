@@ -70,7 +70,7 @@ public class Superstructure extends SubsystemBase {
     }
 
     public Command goToElev(SuperstructureState thingy) {
-        return Commands.parallel(goToJoints(thingy.elevatorHeightInches, thingy.armAngle, thingy.wristAngle));
+        return Commands.parallel(goToJointElevFirst(thingy.elevatorHeightInches, thingy.armAngle, thingy.wristAngle));
     }
 
     public Command goToJoints(double elevatorHeightInches, Rotation2d armAngle, Rotation2d wristAngle) {
@@ -138,16 +138,21 @@ public class Superstructure extends SubsystemBase {
 
     public Command dropNormal() {
         return Commands.sequence(
-                goToElev(SuperstructureState.DROP_NORMAL), Commands.waitSeconds(0.3), intake.dropNormal());
+                        goToElev(SuperstructureState.DROP_NORMAL), Commands.waitSeconds(0.3), intake.dropNormal())
+                .andThen(goTo(SuperstructureState.STOW));
     }
 
     public Command dropNormalAggressive() {
         return Commands.sequence(
-                goToElev(SuperstructureState.DROP_NORMAL_AGGRESSIVE), Commands.waitSeconds(0.3), intake.dropNormal());
+                        goToElev(SuperstructureState.DROP_NORMAL_AGGRESSIVE),
+                        Commands.waitSeconds(0.3),
+                        intake.dropNormal())
+                .andThen(goTo(SuperstructureState.STOW));
     }
 
     public Command dropTipped() {
         return Commands.sequence(
-                goToElev(SuperstructureState.DROP_TIPPED), Commands.waitSeconds(0.3), intake.dropTipped());
+                        goToElev(SuperstructureState.DROP_TIPPED), Commands.waitSeconds(0.3), intake.dropTipped())
+                .andThen(goTo(SuperstructureState.STOW));
     }
 }
