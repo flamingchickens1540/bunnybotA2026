@@ -84,8 +84,8 @@ public class Superstructure extends SubsystemBase {
         return Commands.sequence(
                 elevator.goToSetpoint(Units.inchesToMeters(elevatorHeightInches)),
                 Commands.parallel(
-                    arm.commandMoveToPosition(armAngle),
-                    wrist.commandMoveToPosition(wristMotorAngle(armAngle, wristAngle))));
+                        arm.commandMoveToPosition(armAngle),
+                        wrist.commandMoveToPosition(wristMotorAngle(armAngle, wristAngle))));
     }
 
     public static Rotation2d wristMotorAngle(Rotation2d armAngle, Rotation2d wristAngle) {
@@ -137,7 +137,8 @@ public class Superstructure extends SubsystemBase {
     }
 
     public Command dropNormal() {
-        return Commands.sequence(goToElev(SuperstructureState.DROP_NORMAL), Commands.waitSeconds(0.3), intake.dropNormal());
+        return Commands.sequence(
+                goToElev(SuperstructureState.DROP_NORMAL), Commands.waitSeconds(0.3), intake.dropNormal());
     }
 
     public Command dropNormalAggressive() {
@@ -146,6 +147,7 @@ public class Superstructure extends SubsystemBase {
     }
 
     public Command dropTipped() {
-        return Commands.sequence(goToElev(SuperstructureState.DROP_TIPPED), Commands.waitSeconds(0.3), intake.dropTipped());
+        return Commands.sequence(
+                goToElev(SuperstructureState.DROP_TIPPED), Commands.waitSeconds(0.3), intake.dropTipped());
     }
 }
