@@ -2,6 +2,8 @@ package org.team1540.robot;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import org.team1540.robot.MechanisimVisulizer.MechanismVisualizer;
+import org.team1540.robot.commands.AutoScoreCommands;
 import org.team1540.robot.controls.DriverControls;
 import org.team1540.robot.subsystems.Arm.Arm;
 import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
@@ -15,7 +17,15 @@ public class RobotContainer {
     Superstructure superstructure;
 
     Drivetrain drivetrain;
-    //    MechanismVisualizer mechanismVisualizer;
+    MechanismVisualizer mechanismVisualizer;
+
+    public RobotContainer(Drivetrain drivetrain) {
+        this.drivetrain = drivetrain;
+        if (Constants.CURRENT_MODE == Constants.Mode.SIM) {
+            this.mechanismVisualizer = new MechanismVisualizer(drivetrain);
+        }
+    }
+
     Arm arm;
     Elevator elevator;
     Intake intake;
@@ -32,23 +42,26 @@ public class RobotContainer {
         configureButtonBindings();
         configureAutoRoutines();
 
-        //        mechanismVisualizer = Constants.CURRENT_MODE == Constants.Mode.SIM ? new
-        // MechanismVisualizer(drivetrain) : null;
+        if (Constants.CURRENT_MODE == Constants.Mode.SIM) {
+            this.mechanismVisualizer = new MechanismVisualizer(drivetrain);
+        }
     }
 
     private void configureButtonBindings() {
 
         driverControls.zeroAll.onTrue(superstructure.zeroAll());
 
-        driverControls.intakeTipped.onTrue(superstructure.intakeTipped());
-        driverControls.intake.onTrue(superstructure.intakeNormal());
+        driverControls.intakeTipped.whileTrue(superstructure.intakeTipped());
+        driverControls.intake.whileTrue(superstructure.intakeNormal());
 
-        driverControls.dropTipped.onTrue(superstructure.dropTipped());
-        driverControls.drop.onTrue(superstructure.dropNormal());
+        driverControls.dropTipped.whileTrue(superstructure.dropTipped());
+        driverControls.drop.whileTrue(superstructure.dropNormal());
 
-        driverControls.stowConeNormal.onTrue(superstructure.stowConeNormal());
-        driverControls.stow.onTrue(superstructure.stow());
-        driverControls.stowConeTipped.onTrue(superstructure.stowConeTipped());
+        driverControls.stowConeNormal.whileTrue(superstructure.stowConeNormal());
+        driverControls.stow.whileTrue(superstructure.stow());
+        driverControls.stowConeTipped.whileTrue(superstructure.stowConeTipped());
+
+        driverControls.driveToAprilTag.whileTrue(AutoScoreCommands.alignAndScore(drivetrain));
 
         drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(driverControls.controller.getHID()));
         driverControls.zeroDriveOrientation.onTrue(Commands.runOnce(() -> drivetrain.zeroFieldOrientationManual()));
@@ -65,7 +78,7 @@ public class RobotContainer {
         return Commands.none();
     }
 
-    //    public void updateSimulation() {
-    //        mechanismVisualizer.update();
-    //    }
+    public void updateSimulation() {
+        mechanismVisualizer.update();
+    }
 }
