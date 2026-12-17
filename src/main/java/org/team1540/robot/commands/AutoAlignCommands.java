@@ -202,9 +202,10 @@ public class AutoAlignCommands {
 
         ArrayList<Pose2d> corners = new ArrayList<>(List.of(corner1, corner2, corner3, corner4));
 
-        for (int i = 0; i < corners.size(); i++) {
-            corners.set(i, AllianceFlipUtil.apply(corners.get(i)));
-        }
+        corner1 = AllianceFlipUtil.apply(corner1);
+        corner2 = AllianceFlipUtil.apply(corner2);
+        corner3 = AllianceFlipUtil.apply(corner3);
+        corner4 = AllianceFlipUtil.apply(corner4);
 
         for (int side = 0; side < corners.size(); side++) {
             Pose2d corner = corners.get(side);
@@ -286,7 +287,7 @@ public class AutoAlignCommands {
 
                     Logger.recordOutput(
                             "AutoAlign/visionEstimatePose",
-                            RobotState.getInstance().getPoseWhileAligning(scoringTagLocations.get(7)));
+                            RobotState.getInstance().getPoseWhileAligning(closestTag));
                     Logger.recordOutput(
                             "AutoAlign/robotPose ", RobotState.getInstance().getEstimatedPose());
                     ;
