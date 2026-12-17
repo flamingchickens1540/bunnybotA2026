@@ -74,8 +74,11 @@ public class RobotState {
             new LoggedTunableNumber("Odometry/TagPoseMaxBlendDistanceMeters", Units.inchesToMeters(36.0));
 
     public Pose2d getPoseWhileAligning(AutoAlignCommands.ScoringTagLocation tag) {
+        Logger.recordOutput("AutoAlign/localization", false);
         Optional<Pose2d> singleTagPose = getSingleTagPose(tag.tagID);
         if (singleTagPose.isEmpty()) return getEstimatedPose();
+
+        Logger.recordOutput("AutoAlign/localization", true);
 
         Pose2d tagPose = FieldConstants.aprilTagLayout
                 .getTagPose(tag.tagID)

@@ -41,7 +41,7 @@ public class Drivetrain extends SubsystemBase {
     private static boolean hasInstance = false;
     static final Lock odometryLock = new ReentrantLock();
 
-    private static final LoggedTunableNumber translationKP = new LoggedTunableNumber("Drivetrain/Translation/kP", 10.0);
+    private static final LoggedTunableNumber translationKP = new LoggedTunableNumber("Drivetrain/Translation/kP", 1.0);
     private static final LoggedTunableNumber translationKI = new LoggedTunableNumber("Drivetrain/Translation/kI", 0.0);
     private static final LoggedTunableNumber translationKD = new LoggedTunableNumber("Drivetrain/Translation/kD", 0.0);
 
@@ -384,7 +384,7 @@ public class Drivetrain extends SubsystemBase {
 
     @AutoLogOutput(key = "AutoAlign/AtGoal")
     public boolean atAutoAlignGoal() {
-        return atAutoAlignGoalDebounce.calculate(autoAlignController.atGoal(0.03, Rotation2d.fromDegrees(1.0)));
+        return atAutoAlignGoalDebounce.calculate(autoAlignController.atGoal(0.08, Rotation2d.fromDegrees(1.0)));
     }
 
     public Command driveToPoseCommand(Supplier<Pose2d> goalPose, Supplier<Pose2d> poseEstimateSource) {

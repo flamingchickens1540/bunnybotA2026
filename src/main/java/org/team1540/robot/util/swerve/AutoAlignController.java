@@ -90,7 +90,11 @@ public class AutoAlignController {
                 Math.abs(currentPose.getRotation().minus(goalPose.getRotation()).getRadians());
 
         if (distance < driveAlignTolerance.getAsDouble()) {
-            return new ChassisSpeeds(0, 0, 0);
+            return new ChassisSpeeds(0, 0, headingVelocity);
+        }
+
+        if (headingError < Math.toRadians(1.0)) {
+            headingVelocity = 0.0;
         }
 
         return ChassisSpeeds.fromFieldRelativeSpeeds(

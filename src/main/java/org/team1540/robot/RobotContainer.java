@@ -3,7 +3,7 @@ package org.team1540.robot;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import org.team1540.robot.MechanisimVisulizer.MechanismVisualizer;
-import org.team1540.robot.commands.AutoScoreCommands;
+import org.team1540.robot.commands.AutoAlignCommands;
 import org.team1540.robot.controls.DriverControls;
 import org.team1540.robot.subsystems.Arm.Arm;
 import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
@@ -61,10 +61,10 @@ public class RobotContainer {
         driverControls.stow.onTrue(superstructure.stow());
         driverControls.stowConeTipped.onTrue(superstructure.stowConeTipped());
 
-        driverControls.driveToAprilTag.onTrue(AutoScoreCommands.alignAndScore(drivetrain));
+        driverControls.driveToAprilTag.onTrue(AutoAlignCommands.alignToScorePose(drivetrain));
 
         drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(driverControls.controller.getHID()));
-        driverControls.zeroDriveOrientation.onTrue(Commands.runOnce(() -> drivetrain.zeroFieldOrientationManual()));
+        driverControls.zeroDriveOrientation.onTrue(Commands.runOnce(() -> drivetrain.zeroFieldOrientation()));
     }
 
     private void configureAutoRoutines() {}

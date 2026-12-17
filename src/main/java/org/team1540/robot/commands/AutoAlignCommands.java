@@ -86,7 +86,7 @@ public class AutoAlignCommands {
     }
 
     public static final LoggedTunableNumber driveAlignTolerance =
-            new LoggedTunableNumber("AutoAlign/DriveTolerance", 0.1);
+            new LoggedTunableNumber("AutoAlign/DriveTolerance", 0.08);
 
     private static final LoggedTunableNumber stationAvoidanceLookaheadDeg =
             new LoggedTunableNumber("AutoAlign/StationAvoidanceLookaheadDeg", 20);
@@ -202,8 +202,8 @@ public class AutoAlignCommands {
 
         ArrayList<Pose2d> corners = new ArrayList<>(List.of(corner1, corner2, corner3, corner4));
 
-        for (Pose2d corner : corners) {
-            corner = AllianceFlipUtil.apply(corner);
+        for (int i = 0; i < corners.size(); i++) {
+            corners.set(i, AllianceFlipUtil.apply(corners.get(i)));
         }
 
         for (int side = 0; side < corners.size(); side++) {
@@ -285,12 +285,16 @@ public class AutoAlignCommands {
                     System.out.println("Robot pose: " + robotPose);
 
                     Logger.recordOutput(
+                            "AutoAlign/visionEstimatePose",
+                            RobotState.getInstance().getPoseWhileAligning(scoringTagLocations.get(7)));
+                    Logger.recordOutput(
+                            "AutoAlign/robotPose ", RobotState.getInstance().getEstimatedPose());
+                    ;
+                    Logger.recordOutput(
                             "AutoAlign/GoalPosition",
                             getAlignDriveTarget(RobotState.getInstance().getPoseWhileAligning(closestTag), closestTag));
 
-                    return getAlignDriveTarget(
-                            RobotState.getInstance().getPoseWhileAligning(scoringTagLocations.get(7)),
-                            scoringTagLocations.get(7));
+                    return getAlignDriveTarget(RobotState.getInstance().getPoseWhileAligning(closestTag), closestTag);
                 },
                 () -> RobotState.getInstance().getEstimatedPose());
     }
