@@ -288,7 +288,7 @@ public class AutoAlignCommands {
                             "AutoAlign/GoalPosition",
                             getAlignDriveTarget(RobotState.getInstance().getPoseWhileAligning(closestTag), closestTag));
 
-                    return getAlignDriveTarget(RobotState.getInstance().getPoseWhileAligning(closestTag), closestTag);
+                    return getAlignDriveTarget(RobotState.getInstance().getPoseWhileAligning(scoringTagLocations.get(7)), scoringTagLocations.get(7));
                 },
                 () -> RobotState.getInstance().getEstimatedPose());
     }

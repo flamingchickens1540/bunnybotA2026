@@ -3,6 +3,7 @@ package org.team1540.robot;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import org.team1540.robot.MechanisimVisulizer.MechanismVisualizer;
+import org.team1540.robot.commands.AutoScoreCommands;
 import org.team1540.robot.controls.DriverControls;
 import org.team1540.robot.subsystems.Arm.Arm;
 import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
@@ -59,6 +60,8 @@ public class RobotContainer {
         driverControls.stowConeNormal.whileTrue(superstructure.stowConeNormal());
         driverControls.stow.whileTrue(superstructure.stow());
         driverControls.stowConeTipped.whileTrue(superstructure.stowConeTipped());
+
+        driverControls.driveToAprilTag.whileTrue(AutoScoreCommands.alignAndScore(drivetrain));
 
         drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(driverControls.controller.getHID()));
         driverControls.zeroDriveOrientation.onTrue(Commands.runOnce(() -> drivetrain.zeroFieldOrientationManual()));

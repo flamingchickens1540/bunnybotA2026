@@ -21,6 +21,7 @@ public class DriverControls {
     public final Trigger stow;
     public final Trigger stowConeNormal;
     public final Trigger stowConeTipped;
+    public final Trigger driveToAprilTag;
 
     public CommandXboxController controller;
 
@@ -31,6 +32,8 @@ public class DriverControls {
 
         zeroDriveOrientation = controller.start();
         zeroAll = controller.back();
+
+        driveToAprilTag = controller.x();
 
         intakeTipped = controller.leftTrigger();
         dropTipped = controller.rightTrigger();
