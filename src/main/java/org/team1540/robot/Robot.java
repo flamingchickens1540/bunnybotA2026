@@ -20,8 +20,10 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
  */
 public class Robot extends LoggedRobot {
     private Command autonomousCommand;
-    private RobotContainer robotContainer;
-
+    private final RobotContainer robotContainer;
+    //    private MechanismVisualizer mechanismVisualizer;
+    //    private final Drivetrain drivetrain;
+    //
     public Robot() {
         super(Constants.LOOP_PERIOD_SECS);
 
@@ -71,11 +73,20 @@ public class Robot extends LoggedRobot {
         // Start AdvantageKit logger
         Logger.start();
 
-        SmartDashboard.putData(CommandScheduler.getInstance());
+        //        drivetrain = switch (Constants.CURRENT_MODE) {
+        //            case REAL -> Drivetrain.createReal();
+        //            case SIM -> Drivetrain.createSim();
+        //            case REPLAY -> Drivetrain.createDummy();};
 
         // Instantiate our RobotContainer. This will perform all our button bindings,
         // and put our autonomous chooser on the dashboard.
         robotContainer = new RobotContainer();
+
+        //        if (Constants.CURRENT_MODE == Constants.Mode.SIM) {
+        //            mechanismVisualizer = new MechanismVisualizer(drivetrain);
+        //        }
+
+        SmartDashboard.putData(CommandScheduler.getInstance());
     }
 
     /** This function is called periodically during all modes. */
@@ -90,7 +101,9 @@ public class Robot extends LoggedRobot {
         // the Command-based framework to work.
         CommandScheduler.getInstance().run();
 
+        // if (Constants.CURRENT_MODE.equals(Constants.Mode.SIM)) mechanismVisualizer.update();
         // Return to normal thread priority
+
         Threads.setCurrentThreadPriority(false, 10);
     }
 
@@ -151,5 +164,7 @@ public class Robot extends LoggedRobot {
 
     /** This function is called periodically whilst in simulation. */
     @Override
-    public void simulationPeriodic() {}
+    public void simulationPeriodic() {
+        //        robotContainer.updateSimulation();
+    }
 }
