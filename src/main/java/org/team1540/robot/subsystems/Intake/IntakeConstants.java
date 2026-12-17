@@ -20,5 +20,5 @@ public final class IntakeConstants {
     public static final boolean statorCurrentLimitEnabled = true;
 
     public static final InvertedValue intakeInverted = InvertedValue.CounterClockwise_Positive;
-    public static final NeutralModeValue intakeNeutralMode = NeutralModeValue.Coast;
+    public static final NeutralModeValue intakeNeutralMode = NeutralModeValue.Brake;
 }

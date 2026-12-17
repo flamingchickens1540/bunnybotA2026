@@ -3,7 +3,7 @@ package org.team1540.robot;
 import edu.wpi.first.wpilibj.DriverStation;
 
 public final class Constants {
-    private static final Mode SIM_MODE = Mode.SIM;
+    private static final Mode SIM_MODE = Mode.REAL;
     public static final Mode CURRENT_MODE = Robot.isReal() ? Mode.REAL : SIM_MODE;
 
     private static final boolean TUNING_MODE = true;

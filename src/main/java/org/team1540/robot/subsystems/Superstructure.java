@@ -7,7 +7,6 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import java.util.Set;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.team1540.robot.subsystems.Arm.Arm;
 import org.team1540.robot.subsystems.Intake.Intake;
@@ -25,9 +24,10 @@ public class Superstructure extends SubsystemBase {
         STOW(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90)),
         STOW_CONE(1, Rotation2d.fromDegrees(70), Rotation2d.fromDegrees(278)),
         STOW_TIPPED_CONE(1, Rotation2d.fromDegrees(90), Rotation2d.fromDegrees(90)),
-        DROP_TIPPED(48.1, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(0)),
-        DROP_NORMAL(40, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190)),
-        INTAKE_TIPPED(5.5, Rotation2d.fromDegrees(-50), Rotation2d.fromDegrees(70)),
+        DROP_TIPPED(35, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(0)),
+        DROP_NORMAL(35, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190)),
+        DROP_NORMAL_AGGRESSIVE(35, Rotation2d.fromDegrees(60), Rotation2d.fromDegrees(60)),
+        INTAKE_TIPPED(5.5, Rotation2d.fromDegrees(-45), Rotation2d.fromDegrees(70)),
         INTAKE(5, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(180));
 
         public final double elevatorHeightInches;
@@ -66,9 +66,7 @@ public class Superstructure extends SubsystemBase {
     }
 
     public Command goTo(SuperstructureState thingy) {
-        return Commands.defer(
-                () -> Commands.parallel(goToJoints(thingy.elevatorHeightInches, thingy.armAngle, thingy.wristAngle)),
-                Set.of(elevator, arm, wrist));
+        return Commands.parallel(goToJoints(thingy.elevatorHeightInches, thingy.armAngle, thingy.wristAngle));
     }
 
     public Command goToJoints(double elevatorHeightInches, Rotation2d armAngle, Rotation2d wristAngle) {
@@ -93,7 +91,8 @@ public class Superstructure extends SubsystemBase {
         return Commands.sequence(
                         Commands.parallel(arm.performZeroingSequence(), wrist.performZeroingSequence()),
                         elevator.performZeroOperation())
-                .andThen(wrist.performZeroingSequence());
+                .andThen(wrist.performZeroingSequence())
+                .andThen(stow());
     }
 
     @AutoLogOutput(key = "Superstructure/IK")
@@ -103,15 +102,17 @@ public class Superstructure extends SubsystemBase {
     }
 
     public Command intakeNormal() {
-        return Commands.parallel(goTo(SuperstructureState.INTAKE), intake.intakeNormal());
+        return Commands.parallel(goTo(SuperstructureState.INTAKE), intake.intakeNormal())
+                .andThen(stowConeNormal());
     }
 
     public Command intakeTipped() {
-        return Commands.parallel(goTo(SuperstructureState.INTAKE_TIPPED), intake.intakeTipped());
+        return Commands.parallel(goTo(SuperstructureState.INTAKE_TIPPED), intake.intakeTipped())
+                .andThen(stowConeTipped());
     }
 
     public Command stow() {
-        return goTo(SuperstructureState.STOW);
+        return goTo(SuperstructureState.STOW).andThen(intake.doState(Intake.IntakeState.STILL));
     }
 
     public Command stowConeNormal() {
@@ -124,16 +125,15 @@ public class Superstructure extends SubsystemBase {
     }
 
     public Command dropNormal() {
+        return Commands.sequence(goTo(SuperstructureState.DROP_NORMAL), Commands.waitSeconds(0.3), intake.dropNormal());
+    }
+
+    public Command dropNormalAggressive() {
         return Commands.sequence(
-                goTo(SuperstructureState.DROP_NORMAL),
-                Commands.waitSeconds(0.3),
-                intake.doState(Intake.IntakeState.OUTTAKE_NORMAL));
+                goTo(SuperstructureState.DROP_NORMAL_AGGRESSIVE), Commands.waitSeconds(0.3), intake.dropNormal());
     }
 
     public Command dropTipped() {
-        return Commands.sequence(
-                goTo(SuperstructureState.DROP_TIPPED),
-                Commands.waitSeconds(0.3),
-                intake.doState(Intake.IntakeState.OUTTAKE_TIPPED));
+        return Commands.sequence(goTo(SuperstructureState.DROP_TIPPED), Commands.waitSeconds(0.3), intake.dropTipped());
     }
 }

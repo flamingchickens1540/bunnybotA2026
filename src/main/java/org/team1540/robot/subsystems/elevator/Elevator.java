@@ -90,7 +90,7 @@ public class Elevator extends SubsystemBase {
     public Command performZeroOperation() {
         return Commands.runOnce(
                         () -> {
-                            io.setVoltage(-2);
+                            io.setVoltage(-3);
                         },
                         this)
                 .andThen(Commands.waitSeconds(0.3))

@@ -53,7 +53,7 @@ public class Intake extends SubsystemBase {
                 .andThen(Commands.waitUntil(() -> Math.abs(inputs.intakeStatorCurrentAmps) > 25))
                 .andThen(doState(IntakeState.HOLD_NORMAL));
     }
-    // 95 70 2.5
+    // 95 70
     public Command intakeTipped() {
         return doState(IntakeState.INTAKE_TIPPED)
                 .andThen(Commands.waitSeconds(0.1))
@@ -61,12 +61,26 @@ public class Intake extends SubsystemBase {
                 .andThen(doState(IntakeState.HOLD_TIPPED));
     }
 
+    public Command dropNormal() {
+        return doState(IntakeState.OUTTAKE_NORMAL)
+                .andThen(Commands.waitSeconds(0.2))
+                .andThen(Commands.waitUntil(() -> Math.abs(inputs.intakeStatorCurrentAmps) < 15))
+                .andThen(doState(IntakeState.STILL));
+    }
+
+    public Command dropTipped() {
+        return doState(IntakeState.OUTTAKE_TIPPED)
+                .andThen(Commands.waitSeconds(0.2))
+                .andThen(Commands.waitUntil(() -> Math.abs(inputs.intakeStatorCurrentAmps) < 15))
+                .andThen(doState(IntakeState.STILL));
+    }
+
     public void stop() {
         io.setIntakeVoltage(0);
     }
 
     public Command doState(IntakeState state) {
-        return Commands.run(
+        return Commands.runOnce(
                 () -> {
                     io.setIntakeVoltage(state.volts);
                 },
