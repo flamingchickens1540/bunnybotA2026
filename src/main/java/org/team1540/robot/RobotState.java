@@ -32,6 +32,10 @@ public class RobotState {
         if (instance == null) instance = new RobotState();
         return instance;
     }
+    private RobotState(){
+        poseResetTimer.start();
+    }
+
 
     public record SingleTagPoseEstimate(Pose2d pose, double distance, double timestamp) {}
 
@@ -45,7 +49,7 @@ public class RobotState {
 
     private final SwerveDriveKinematics kinematics =
             new SwerveDriveKinematics(DrivetrainConstants.getModuleTranslations());
-    private final SwerveDrivePoseEstimator poseEstimator =
+  private final SwerveDrivePoseEstimator poseEstimator =
             new SwerveDrivePoseEstimator(kinematics, lastGyroRotation, lastModulePositions, Pose2d.kZero);
 
     private final Timer poseResetTimer = new Timer();
