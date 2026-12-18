@@ -15,9 +15,9 @@ public abstract class VisionIO {
 
     @AutoLog
     public static class VisionIOInputs {
-        public PoseObservation[] poseObs;
-        public SingleTagObservation[] singleTagObs;
-        public int[] seenTags;
+        public PoseObservation[] poseObs = new PoseObservation[0];
+        public SingleTagObservation[] singleTagObs = new SingleTagObservation[0];
+        public int[] seenTags = new int[0];
     }
 
     public record PoseObservation(

@@ -7,7 +7,7 @@ public interface WristIO {
     @AutoLog
     class WristIOInputs {
         public boolean wristConnected = true;
-        public Rotation2d wristPosition;
+        public Rotation2d wristPosition = new Rotation2d();
         public double wristMotorVelocityRPS;
         public double wristMotorAppliedVolts;
         public double wristSupplyCurrentAmps;

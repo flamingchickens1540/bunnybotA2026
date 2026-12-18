@@ -35,6 +35,9 @@ public class Vision extends SubsystemBase {
 
     @Override
     public void periodic() {
+        System.out.println("called vision periodic");
+        System.out.println("cameraIOs is null: " + (cameraIOs == null));
+        System.out.println("Camera count: " + cameraIOs.length);
 
         RobotState robotState = RobotState.getInstance();
         LoggedTracer.reset();
@@ -45,6 +48,7 @@ public class Vision extends SubsystemBase {
 
         // Cycling through Cameras
         for (int i = 0; i < cameraIOs.length; i++) {
+            System.out.println("called a motor");
 
             // Updating inputs of camera
             VisionIOInputsAutoLogged input = cameraInputs[i];
@@ -54,6 +58,7 @@ public class Vision extends SubsystemBase {
 
             // Sending pose observations to robot state and adding them to rejected or accepted pose lists based on if
             // they are good
+            System.out.println("obs: " + Arrays.toString(input.poseObs));
             for (VisionIO.PoseObservation obs : input.poseObs) {
                 if (robotState.addVisionMeasurement(obs)) {
                     lastAcceptedPoses.add(obs.poseMeters());
@@ -62,20 +67,18 @@ public class Vision extends SubsystemBase {
                 }
             }
 
-            // Sending single tag observations to robot state
-            //            for (VisionIO.SingleTagObservation obs : input.singleTagObs) {
-            //                robotState.addVisionMeasurement(obs);
-            //            }
+            //             Sending single tag observations to robot state
+            for (VisionIO.SingleTagObservation obs : input.singleTagObs) {
+                robotState.addSingleTagMeasurement(obs);
+            }
             // temporarily removed due to a lack of compatability with robot state
 
             // Adding single tag observations to last tags seen list
-            lastSeenTagPoses.addAll(Arrays.stream(input.seenTags)
-                    .mapToObj(tagID ->
-                            FieldConstants.aprilTagLayout.getTagPose(tagID).orElse(Pose3d.kZero))
-                    .toList());
-
-            for (VisionIO.SingleTagObservation observation : cameraInputs[i].singleTagObs) {
-                robotState.addSingleTagMeasurement(observation);
+            if (input.seenTags.length > 0) {
+                lastSeenTagPoses.addAll(Arrays.stream(input.seenTags)
+                        .mapToObj(tagID ->
+                                FieldConstants.aprilTagLayout.getTagPose(tagID).orElse(Pose3d.kZero))
+                        .toList());
             }
         }
 
@@ -88,7 +91,7 @@ public class Vision extends SubsystemBase {
         LoggedTracer.record("Vision");
     }
 
-    public Vision createVisionReal() {
+    public static Vision createVisionReal() {
         return new Vision(new VisionIOPhoton[] {
             new VisionIOPhoton(VisionConstants.L_CAMERA_NAME, VisionConstants.L_CAMERA_TRANSFORM),
             new VisionIOPhoton(VisionConstants.R_CAMERA_NAME, VisionConstants.R_CAMERA_TRANSFORM),
@@ -96,7 +99,7 @@ public class Vision extends SubsystemBase {
         });
     }
 
-    public Vision createVisionSim() {
+    public static Vision createVisionSim() {
         return new Vision(new VisionIOSim[] {
             new VisionIOSim(VisionConstants.L_CAMERA_NAME, VisionConstants.L_CAMERA_TRANSFORM),
             new VisionIOSim(VisionConstants.R_CAMERA_NAME, VisionConstants.R_CAMERA_TRANSFORM),

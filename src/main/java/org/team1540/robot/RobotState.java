@@ -66,6 +66,7 @@ public class RobotState {
         poseEstimator.updateWithTime(timestamp, gyroAngle, modulePositions);
         poseBuffer.addSample(timestamp, poseEstimator.getEstimatedPosition());
         field.setRobotPose(getEstimatedPose());
+        Logger.recordOutput("Odometry/poseEstimate", getEstimatedPose());
     }
 
     private static final LoggedTunableNumber tagPoseMinBlendDistanceMeters =
@@ -141,6 +142,8 @@ public class RobotState {
             double ambiguity) {}
 
     public boolean addVisionMeasurement(VisionIO.PoseObservation visionPose) {
+        System.out.println("addVisionMeasurement was logged");
+        Logger.recordOutput("Vision/Pose", visionPose);
         if (shouldAcceptVision(visionPose) && poseResetTimer.hasElapsed(0.1)) {
             poseEstimator.addVisionMeasurement(
                     visionPose.poseMeters().toPose2d(),
@@ -195,6 +198,10 @@ public class RobotState {
                 .transformBy(new Transform2d(robotToCameraPose.toPose2d(), Pose2d.kZero));
         robotPose = new Pose2d(robotPose.getTranslation(), robotRotation);
 
+        Logger.recordOutput(
+                "Vision/pose",
+                new SingleTagPoseEstimate(robotPose, observation.distanceMeters(), observation.timeStampSecs()));
+
         singleTagPoses[tagIndex] =
                 new SingleTagPoseEstimate(robotPose, observation.distanceMeters(), observation.timeStampSecs());
     }
@@ -214,7 +221,11 @@ public class RobotState {
         }
 
         Optional<Pose2d> odometryPoseAtTime = poseBuffer.getSample(poseEstimate.timestamp());
-        return odometryPoseAtTime.map(pose -> poseEstimate.pose().plus(new Transform2d(pose, getEstimatedPose())));
+
+        Optional<Pose2d> pose1 =
+                odometryPoseAtTime.map(pose -> poseEstimate.pose().plus(new Transform2d(pose, getEstimatedPose())));
+        if (!pose1.isEmpty()) Logger.recordOutput("Vision/Pose", pose1.get());
+        return pose1;
     }
 
     private Matrix<N3, N1> getStdDevs(VisionIO.PoseObservation poseObservation, double xyCoeff, double rotCoeff) {

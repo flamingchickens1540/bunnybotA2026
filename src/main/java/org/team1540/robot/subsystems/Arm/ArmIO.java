@@ -7,7 +7,7 @@ public interface ArmIO {
     @AutoLog
     class ArmIOInputs {
         public boolean armConnected;
-        public Rotation2d armPosition;
+        public Rotation2d armPosition = new Rotation2d();
         public double armMotorVelocityRPS;
         public double armMotorAppliedVolts;
         public double armSupplyCurrentAmps;

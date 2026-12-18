@@ -9,6 +9,7 @@ import org.team1540.robot.subsystems.Arm.Arm;
 import org.team1540.robot.subsystems.Drivetrain.Drivetrain;
 import org.team1540.robot.subsystems.Intake.Intake;
 import org.team1540.robot.subsystems.Superstructure;
+import org.team1540.robot.subsystems.Vision.Vision;
 import org.team1540.robot.subsystems.Wrist.Wrist;
 import org.team1540.robot.subsystems.elevator.Elevator;
 
@@ -30,6 +31,7 @@ public class RobotContainer {
     Elevator elevator;
     Intake intake;
     Wrist wrist;
+    Vision vision;
 
     public RobotContainer() {
         drivetrain = Drivetrain.createReal();
@@ -39,6 +41,7 @@ public class RobotContainer {
         intake = Intake.createReal();
         driverControls = new DriverControls(0);
         superstructure = new Superstructure(elevator, arm, wrist, intake);
+        vision = Vision.createVisionReal();
         configureButtonBindings();
         configureAutoRoutines();
 
@@ -61,7 +64,7 @@ public class RobotContainer {
         driverControls.stow.onTrue(superstructure.stow());
         driverControls.stowConeTipped.onTrue(superstructure.stowConeTipped());
 
-        driverControls.driveToAprilTag.onTrue(AutoAlignCommands.alignToScorePose(drivetrain));
+        driverControls.driveToAprilTag.whileTrue(AutoAlignCommands.alignToScorePose(drivetrain));
 
         drivetrain.setDefaultCommand(drivetrain.teleopDriveCommand(driverControls.controller.getHID()));
         driverControls.zeroDriveOrientation.onTrue(Commands.runOnce(() -> drivetrain.zeroFieldOrientation()));

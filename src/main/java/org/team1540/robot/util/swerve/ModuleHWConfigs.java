@@ -56,10 +56,10 @@ public record ModuleHWConfigs(
         turnConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
         turnConfig.Slot0 = constants.SteerMotorGains;
         turnConfig.MotionMagic.MotionMagicCruiseVelocity = Units.radiansToRotations(
-                DCMotor.getFalcon500Foc(1).withReduction(constants.SteerMotorGearRatio).freeSpeedRadPerSec);
+                DCMotor.getFalcon500(1).withReduction(constants.SteerMotorGearRatio).freeSpeedRadPerSec);
         turnConfig.MotionMagic.MotionMagicAcceleration = turnConfig.MotionMagic.MotionMagicCruiseVelocity / 0.1;
         turnConfig.MotionMagic.MotionMagicExpo_kV = Units.radiansToRotations(
-                DCMotor.getFalcon500Foc(1).withReduction(constants.SteerMotorGearRatio).KvRadPerSecPerVolt);
+                DCMotor.getFalcon500(1).withReduction(constants.SteerMotorGearRatio).KvRadPerSecPerVolt);
         turnConfig.MotionMagic.MotionMagicExpo_kA = 0.1;
         turnConfig.ClosedLoopGeneral.ContinuousWrap = true;
 
