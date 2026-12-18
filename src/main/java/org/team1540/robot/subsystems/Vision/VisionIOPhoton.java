@@ -30,7 +30,6 @@ public class VisionIOPhoton extends VisionIO {
     @Override
     public void updateInputs(VisionIOInputs inputs) {
 
-        System.out.println("called updateinputs");
         // Resetting lists and things
         ArrayList<PoseObservation> poseObs = new ArrayList<>();
         ArrayList<SingleTagObservation> singleTagObs = new ArrayList<>();
@@ -57,8 +56,6 @@ public class VisionIOPhoton extends VisionIO {
                     totalAmbiguity += target.poseAmbiguity;
                 }
 
-                System.out.println("should do stuff");
-
                 poseObs.add(new PoseObservation(
                         estimatedRobotPose.estimatedPose,
                         targets.size(),
@@ -68,7 +65,6 @@ public class VisionIOPhoton extends VisionIO {
             }
 
             for (PhotonTrackedTarget target : result.getTargets()) {
-                System.out.println("added target observation");
                 singleTagObs.add(new SingleTagObservation(
                         target.getFiducialId(),
                         target.getBestCameraToTarget(),
@@ -86,13 +82,11 @@ public class VisionIOPhoton extends VisionIO {
         inputs.poseObs = new PoseObservation[poseObs.size()];
         inputs.seenTags = new int[lastSeenTagIds.size()];
         for (int i = 0; i < singleTagObs.size(); i++) {
-            System.out.println("singletag added");
             inputs.singleTagObs[i] = singleTagObs.get(i);
         }
         inputs.seenTags = lastSeenTagIds.stream().mapToInt(Integer::intValue).toArray();
 
         for (int i = 0; i < poseObs.size(); i++) {
-            System.out.println("poseObs added ");
             inputs.poseObs[i] = poseObs.get(i);
         }
     }

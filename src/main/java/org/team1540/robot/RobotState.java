@@ -32,10 +32,10 @@ public class RobotState {
         if (instance == null) instance = new RobotState();
         return instance;
     }
-    private RobotState(){
+
+    private RobotState() {
         poseResetTimer.start();
     }
-
 
     public record SingleTagPoseEstimate(Pose2d pose, double distance, double timestamp) {}
 
@@ -49,7 +49,7 @@ public class RobotState {
 
     private final SwerveDriveKinematics kinematics =
             new SwerveDriveKinematics(DrivetrainConstants.getModuleTranslations());
-  private final SwerveDrivePoseEstimator poseEstimator =
+    private final SwerveDrivePoseEstimator poseEstimator =
             new SwerveDrivePoseEstimator(kinematics, lastGyroRotation, lastModulePositions, Pose2d.kZero);
 
     private final Timer poseResetTimer = new Timer();
@@ -146,7 +146,6 @@ public class RobotState {
             double ambiguity) {}
 
     public boolean addVisionMeasurement(VisionIO.PoseObservation visionPose) {
-        System.out.println("addVisionMeasurement was logged");
         Logger.recordOutput("Vision/Pose", visionPose);
         if (shouldAcceptVision(visionPose) && poseResetTimer.hasElapsed(0.1)) {
             poseEstimator.addVisionMeasurement(

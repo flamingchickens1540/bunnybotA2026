@@ -258,8 +258,6 @@ public class AutoAlignCommands {
                     for (ScoringTagLocation tag : scoringTagLocations) {
                         double distance = tag.scoringPose.getTranslation().getDistance(robotPose.getTranslation());
 
-                        System.out.println("Tag " + tag.tagID + ": " + distance);
-
                         if (distance < closestDistance) {
                             closestDistance = distance;
                             closestTag = tag;
@@ -282,8 +280,6 @@ public class AutoAlignCommands {
                     Logger.recordOutput("AutoAlign/GoalPosition6", scoringTagLocations.get(5).scoringPose);
                     Logger.recordOutput("AutoAlign/Origin", new Pose2d(0, 0, Rotation2d.kZero));
                     Logger.recordOutput("AutoAlign/GoalPosition7", scoringTagLocations.get(6).scoringPose);
-                    System.out.println("Selected tag: " + closestTag.tagID);
-                    System.out.println("Robot pose: " + robotPose);
 
                     Logger.recordOutput(
                             "AutoAlign/visionEstimatePose",

@@ -23,12 +23,12 @@ public class Superstructure extends SubsystemBase {
     public enum SuperstructureState {
         STOW(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90)),
         STOW_CONE(1, Rotation2d.fromDegrees(70), Rotation2d.fromDegrees(278)),
-        STOW_TIPPED_CONE(1, Rotation2d.fromDegrees(90), Rotation2d.fromDegrees(90)),
+        STOW_TIPPED_CONE(1, Rotation2d.fromDegrees(90), Rotation2d.fromDegrees(140)),
         DROP_TIPPED(40, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(0)),
         DROP_NORMAL(40, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190)),
         DROP_NORMAL_AGGRESSIVE(40, Rotation2d.fromDegrees(60), Rotation2d.fromDegrees(60)),
         INTAKE_TIPPED(5.5, Rotation2d.fromDegrees(-45), Rotation2d.fromDegrees(70)),
-        INTAKE(4, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(180));
+        INTAKE(4.25, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(180));
 
         public final double elevatorHeightInches;
         public final Rotation2d armAngle;

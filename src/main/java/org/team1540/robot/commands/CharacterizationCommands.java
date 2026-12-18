@@ -51,12 +51,6 @@ public class CharacterizationCommands {
                                             .toArray(),
                                     1);
 
-                            System.out.println("********** Feedforward Characterization Results **********");
-                            System.out.println("\tCount=" + velocitySamples.size());
-                            System.out.printf("\tR2=%.5f%n", regression.R2());
-                            System.out.printf("\tkS=%.5f%n", regression.beta(0));
-                            System.out.printf("\tkV=%.5f%n", regression.beta(1));
-
                             Logger.recordOutput("Characterization/Feedforward/SampleCount", velocitySamples.size());
                             Logger.recordOutput("Characterization/Feedforward/R2", regression.R2());
                             Logger.recordOutput("Characterization/Feedforward/kS", regression.beta(0));

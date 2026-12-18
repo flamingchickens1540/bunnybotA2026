@@ -35,9 +35,6 @@ public class Vision extends SubsystemBase {
 
     @Override
     public void periodic() {
-        System.out.println("called vision periodic");
-        System.out.println("cameraIOs is null: " + (cameraIOs == null));
-        System.out.println("Camera count: " + cameraIOs.length);
 
         RobotState robotState = RobotState.getInstance();
         LoggedTracer.reset();
@@ -48,7 +45,6 @@ public class Vision extends SubsystemBase {
 
         // Cycling through Cameras
         for (int i = 0; i < cameraIOs.length; i++) {
-            System.out.println("called a motor");
 
             // Updating inputs of camera
             VisionIOInputsAutoLogged input = cameraInputs[i];
@@ -58,7 +54,6 @@ public class Vision extends SubsystemBase {
 
             // Sending pose observations to robot state and adding them to rejected or accepted pose lists based on if
             // they are good
-            System.out.println("obs: " + Arrays.toString(input.poseObs));
             for (VisionIO.PoseObservation obs : input.poseObs) {
                 if (robotState.addVisionMeasurement(obs)) {
                     lastAcceptedPoses.add(obs.poseMeters());

@@ -1,5 +1,6 @@
 package org.team1540.robot.subsystems.Intake;
 
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -27,6 +28,10 @@ public class Intake extends SubsystemBase {
 
     private static boolean hasInstance = false;
     private final IntakeIO io;
+
+    private Debouncer coneDebounce = new Debouncer(0.5);
+
+
     private IntakeIOInputsAutoLogged inputs = new IntakeIOInputsAutoLogged();
     private final Alert alertIntakeDisconnected = new Alert("Intake disconnected", Alert.AlertType.kError);
 
@@ -50,7 +55,8 @@ public class Intake extends SubsystemBase {
     public Command intakeNormal() {
         return doState(IntakeState.INTAKE_NORMAL)
                 .andThen(Commands.waitSeconds(0.5))
-                .andThen(Commands.waitUntil(() -> Math.abs(inputs.intakeStatorCurrentAmps) > 25))
+                .andThen(
+                        Commands.waitUntil(() -> coneDebounce.calculate(Math.abs(inputs.intakeStatorCurrentAmps) > 25)))
                 .andThen(Commands.waitSeconds(0.3))
                 .andThen(doState(IntakeState.HOLD_NORMAL));
     }
@@ -59,7 +65,8 @@ public class Intake extends SubsystemBase {
     public Command intakeTipped() {
         return doState(IntakeState.INTAKE_TIPPED)
                 .andThen(Commands.waitSeconds(0.5))
-                .andThen(Commands.waitUntil(() -> Math.abs(inputs.intakeStatorCurrentAmps) > 25))
+                .andThen(
+                        Commands.waitUntil(() -> coneDebounce.calculate(Math.abs(inputs.intakeStatorCurrentAmps) > 25)))
                 .andThen(Commands.waitSeconds(0.3))
                 .andThen(doState(IntakeState.HOLD_TIPPED));
     }

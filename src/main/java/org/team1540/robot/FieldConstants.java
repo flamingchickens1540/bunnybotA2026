@@ -20,24 +20,24 @@ public class FieldConstants {
             AprilTagFieldLayout originalLayout = new AprilTagFieldLayout(
                     Filesystem.getDeployDirectory().toPath().resolve("apriltags.json"));
 
-                        double fieldLength = originalLayout.getFieldLength();
-                        double fieldWidth = originalLayout.getFieldWidth();
+            double fieldLength = originalLayout.getFieldLength();
+            double fieldWidth = originalLayout.getFieldWidth();
 
-                        List<AprilTag> shiftedTags = new ArrayList<>();
+            List<AprilTag> shiftedTags = new ArrayList<>();
 
-                        for (AprilTag tag : originalLayout.getTags()) {
-                            Pose3d rotatedPose = tag.pose.rotateBy(new Rotation3d(0, 0, Math.PI / 2));
+            for (AprilTag tag : originalLayout.getTags()) {
+                Pose3d rotatedPose = tag.pose.rotateBy(new Rotation3d(0, 0, Math.PI / 2));
 
-                            Pose3d shiftedPose = new Pose3d(
-                                    rotatedPose.getX() + fieldLength / 2.0,
-                                    rotatedPose.getY() + fieldWidth / 2.0,
-                                    rotatedPose.getZ(),
-                                    rotatedPose.getRotation());
+                Pose3d shiftedPose = new Pose3d(
+                        rotatedPose.getX() + fieldLength / 2.0,
+                        rotatedPose.getY() + fieldWidth / 2.0,
+                        rotatedPose.getZ(),
+                        rotatedPose.getRotation());
 
-                            shiftedTags.add(new AprilTag(tag.ID, shiftedPose));
-                        }
+                shiftedTags.add(new AprilTag(tag.ID, shiftedPose));
+            }
 
-                        return new AprilTagFieldLayout(shiftedTags, fieldLength, fieldWidth);
+            return new AprilTagFieldLayout(shiftedTags, fieldLength, fieldWidth);
 
         } catch (IOException e) {
             throw new RuntimeException(e);
