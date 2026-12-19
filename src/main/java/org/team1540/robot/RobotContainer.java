@@ -42,12 +42,13 @@ public class RobotContainer {
         driverControls = new DriverControls(0);
         superstructure = new Superstructure(elevator, arm, wrist, intake);
         vision = Vision.createVisionReal();
-        configureButtonBindings();
-        configureAutoRoutines();
 
         if (Constants.CURRENT_MODE == Constants.Mode.SIM) {
             this.mechanismVisualizer = new MechanismVisualizer(drivetrain);
         }
+
+        configureButtonBindings();
+        configureAutoRoutines();
     }
 
     private void configureButtonBindings() {
