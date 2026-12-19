@@ -29,7 +29,7 @@ public class AutoAlignCommands {
 
     public static class ScoringTagLocation {
         // distance from apriltag location of desired scoring pose
-        private final double SCORING_OFFSET_VALUE = Units.inchesToMeters(25);
+        private final double SCORING_OFFSET_VALUE = Units.inchesToMeters(10.5);
 
         public final int tagID;
         private final Optional<Pose3d> tagPose3d;
@@ -70,12 +70,12 @@ public class AutoAlignCommands {
 
             scoringOffset = new Transform2d(SCORING_OFFSET_VALUE, 0, Rotation2d.k180deg);
 
-            scoringPose = tagPose3d.get().toPose2d().transformBy(scoringOffset);
-
             coneCenter = tagPose3d
                     .get()
                     .toPose2d()
                     .transformBy(new Transform2d(-APRILTAG_TO_CONE_CENTER_DISTANCE, 0, Rotation2d.kZero));
+
+            scoringPose = tagPose3d.get().toPose2d().transformBy(scoringOffset);
 
             if (tagPose3d.isEmpty()) {
                 DriverStation.reportWarning("Scoring Tag " + tagID + " not found on AprilTag map", false);

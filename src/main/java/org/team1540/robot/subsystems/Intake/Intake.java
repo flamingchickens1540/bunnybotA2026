@@ -31,7 +31,6 @@ public class Intake extends SubsystemBase {
 
     private Debouncer coneDebounce = new Debouncer(0.5);
 
-
     private IntakeIOInputsAutoLogged inputs = new IntakeIOInputsAutoLogged();
     private final Alert alertIntakeDisconnected = new Alert("Intake disconnected", Alert.AlertType.kError);
 

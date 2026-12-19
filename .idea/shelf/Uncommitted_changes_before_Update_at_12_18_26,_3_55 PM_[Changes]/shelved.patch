@@ -1,0 +1,166 @@
+Index: src/main/java/org/team1540/robot/subsystems/Vision/VisionIOPhoton.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.team1540.robot.subsystems.Vision;\n\nimport edu.wpi.first.math.geometry.Rotation2d;\nimport edu.wpi.first.math.geometry.Transform3d;\nimport java.util.*;\nimport org.photonvision.EstimatedRobotPose;\nimport org.photonvision.PhotonCamera;\nimport org.photonvision.PhotonPoseEstimator;\nimport org.photonvision.targeting.PhotonPipelineResult;\nimport org.photonvision.targeting.PhotonTrackedTarget;\nimport org.team1540.robot.FieldConstants;\n\npublic class VisionIOPhoton extends VisionIO {\n\n    final PhotonCamera camera;\n    final Transform3d cameraTransform;\n    final PhotonPoseEstimator poseEstimator;\n\n    private final ArrayList<PoseObservation> poseObservationList = new ArrayList<>();\n\n    private Set<Integer> lastSeenTagIds = new HashSet<>();\n\n    public VisionIOPhoton(String name, Transform3d cameraTransform) {\n        super(name);\n        camera = new PhotonCamera(name);\n        this.cameraTransform = cameraTransform;\n        poseEstimator = new PhotonPoseEstimator(FieldConstants.aprilTagLayout, cameraTransform);\n    }\n\n    @Override\n    public void updateInputs(VisionIOInputs inputs) {\n\n        System.out.println(\"called updateinputs\");\n        // Resetting lists and things\n        ArrayList<PoseObservation> poseObs = new ArrayList<>();\n        ArrayList<SingleTagObservation> singleTagObs = new ArrayList<>();\n        lastSeenTagIds.clear();\n\n        // Looping through all camera results and cataloguing info about pose and tags to inputs\n        for (PhotonPipelineResult result : camera.getAllUnreadResults()) {\n\n            Optional<EstimatedRobotPose> estimatedResult = poseEstimator.estimateCoprocMultiTagPose(result);\n\n            if (estimatedResult.isEmpty()) {\n                estimatedResult = poseEstimator.estimateLowestAmbiguityPose(result);\n            }\n\n            if (estimatedResult.isPresent()) {\n                EstimatedRobotPose estimatedRobotPose = estimatedResult.get();\n\n                double totalDist = 0;\n                double totalAmbiguity = 0;\n                List<PhotonTrackedTarget> targets = estimatedRobotPose.targetsUsed;\n\n                for (PhotonTrackedTarget target : targets) {\n                    totalDist += target.getBestCameraToTarget().getTranslation().getNorm();\n                    totalAmbiguity += target.poseAmbiguity;\n                }\n\n                System.out.println(\"should do stuff\");\n\n                poseObs.add(new PoseObservation(\n                        estimatedRobotPose.estimatedPose,\n                        targets.size(),\n                        totalDist / targets.size(),\n                        estimatedRobotPose.timestampSeconds,\n                        totalAmbiguity));\n            }\n\n            for (PhotonTrackedTarget target : result.getTargets()) {\n                System.out.println(\"added target observation\");\n                singleTagObs.add(new SingleTagObservation(\n                        target.getFiducialId(),\n                        target.getBestCameraToTarget(),\n                        Rotation2d.fromDegrees(target.getYaw()),\n                        Rotation2d.fromDegrees(target.getPitch()),\n                        target.getBestCameraToTarget().getTranslation().getNorm(),\n                        result.getTimestampSeconds()));\n                lastSeenTagIds.add(target.getFiducialId());\n            }\n        }\n\n        //        actually setting inputs\n\n        inputs.singleTagObs = new SingleTagObservation[singleTagObs.size()];\n        inputs.poseObs = new PoseObservation[poseObs.size()];\n        inputs.seenTags = new int[lastSeenTagIds.size()];\n        for (int i = 0; i < singleTagObs.size(); i++) {\n            System.out.println(\"singletag added\");\n            inputs.singleTagObs[i] = singleTagObs.get(i);\n        }\n        inputs.seenTags = lastSeenTagIds.stream().mapToInt(Integer::intValue).toArray();\n\n        for (int i = 0; i < poseObs.size(); i++) {\n            System.out.println(\"poseObs added \");\n            inputs.poseObs[i] = poseObs.get(i);\n        }\n    }\n}\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/org/team1540/robot/subsystems/Vision/VisionIOPhoton.java b/src/main/java/org/team1540/robot/subsystems/Vision/VisionIOPhoton.java
+--- a/src/main/java/org/team1540/robot/subsystems/Vision/VisionIOPhoton.java	(revision 8b7b4c72fba761d2215c3bb9417e679e6833e250)
++++ b/src/main/java/org/team1540/robot/subsystems/Vision/VisionIOPhoton.java	(date 1797627900361)
+@@ -30,7 +30,6 @@
+     @Override
+     public void updateInputs(VisionIOInputs inputs) {
+ 
+-        System.out.println("called updateinputs");
+         // Resetting lists and things
+         ArrayList<PoseObservation> poseObs = new ArrayList<>();
+         ArrayList<SingleTagObservation> singleTagObs = new ArrayList<>();
+@@ -57,8 +56,6 @@
+                     totalAmbiguity += target.poseAmbiguity;
+                 }
+ 
+-                System.out.println("should do stuff");
+-
+                 poseObs.add(new PoseObservation(
+                         estimatedRobotPose.estimatedPose,
+                         targets.size(),
+@@ -68,7 +65,6 @@
+             }
+ 
+             for (PhotonTrackedTarget target : result.getTargets()) {
+-                System.out.println("added target observation");
+                 singleTagObs.add(new SingleTagObservation(
+                         target.getFiducialId(),
+                         target.getBestCameraToTarget(),
+@@ -86,13 +82,11 @@
+         inputs.poseObs = new PoseObservation[poseObs.size()];
+         inputs.seenTags = new int[lastSeenTagIds.size()];
+         for (int i = 0; i < singleTagObs.size(); i++) {
+-            System.out.println("singletag added");
+             inputs.singleTagObs[i] = singleTagObs.get(i);
+         }
+         inputs.seenTags = lastSeenTagIds.stream().mapToInt(Integer::intValue).toArray();
+ 
+         for (int i = 0; i < poseObs.size(); i++) {
+-            System.out.println("poseObs added ");
+             inputs.poseObs[i] = poseObs.get(i);
+         }
+     }
+Index: src/main/java/org/team1540/robot/RobotState.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.team1540.robot;\n\nimport static org.team1540.robot.subsystems.Vision.VisionConstants.*;\n\nimport edu.wpi.first.math.MathUtil;\nimport edu.wpi.first.math.Matrix;\nimport edu.wpi.first.math.VecBuilder;\nimport edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;\nimport edu.wpi.first.math.geometry.*;\nimport edu.wpi.first.math.interpolation.TimeInterpolatableBuffer;\nimport edu.wpi.first.math.kinematics.ChassisSpeeds;\nimport edu.wpi.first.math.kinematics.SwerveDriveKinematics;\nimport edu.wpi.first.math.kinematics.SwerveModulePosition;\nimport edu.wpi.first.math.numbers.N1;\nimport edu.wpi.first.math.numbers.N3;\nimport edu.wpi.first.math.util.Units;\nimport edu.wpi.first.wpilibj.DriverStation;\nimport edu.wpi.first.wpilibj.Timer;\nimport edu.wpi.first.wpilibj.smartdashboard.Field2d;\nimport java.util.Optional;\nimport org.littletonrobotics.junction.AutoLogOutput;\nimport org.littletonrobotics.junction.Logger;\nimport org.team1540.robot.commands.AutoAlignCommands;\nimport org.team1540.robot.subsystems.Drivetrain.DrivetrainConstants;\nimport org.team1540.robot.subsystems.Vision.VisionIO;\nimport org.team1540.robot.util.LoggedTunableNumber;\n\npublic class RobotState {\n    private static RobotState instance = null;\n\n    public static RobotState getInstance() {\n        if (instance == null) instance = new RobotState();\n        return instance;\n    }\n    private RobotState(){\n        poseResetTimer.start();\n    }\n\n\n    public record SingleTagPoseEstimate(Pose2d pose, double distance, double timestamp) {}\n\n    private final SingleTagPoseEstimate[] singleTagPoses = new SingleTagPoseEstimate[FieldConstants.aprilTagCount];\n\n    private Rotation2d lastGyroRotation = Rotation2d.kZero;\n    private SwerveModulePosition[] lastModulePositions = new SwerveModulePosition[] {\n        new SwerveModulePosition(), new SwerveModulePosition(), new SwerveModulePosition(), new SwerveModulePosition()\n    };\n    private ChassisSpeeds lastVelocity = new ChassisSpeeds();\n\n    private final SwerveDriveKinematics kinematics =\n            new SwerveDriveKinematics(DrivetrainConstants.getModuleTranslations());\n  private final SwerveDrivePoseEstimator poseEstimator =\n            new SwerveDrivePoseEstimator(kinematics, lastGyroRotation, lastModulePositions, Pose2d.kZero);\n\n    private final Timer poseResetTimer = new Timer();\n\n    private final TimeInterpolatableBuffer<Pose2d> poseBuffer = TimeInterpolatableBuffer.createBuffer(0.5);\n\n    private final Field2d field = new Field2d();\n    private Pose2d[] activeTrajectory;\n\n    public SwerveDriveKinematics getKinematics() {\n        return kinematics;\n    }\n\n    public void addOdometryObservation(SwerveModulePosition[] modulePositions, Rotation2d gyroAngle, double timestamp) {\n        lastModulePositions = modulePositions;\n        lastGyroRotation = gyroAngle;\n\n        poseEstimator.updateWithTime(timestamp, gyroAngle, modulePositions);\n        poseBuffer.addSample(timestamp, poseEstimator.getEstimatedPosition());\n        field.setRobotPose(getEstimatedPose());\n        Logger.recordOutput(\"Odometry/poseEstimate\", getEstimatedPose());\n    }\n\n    private static final LoggedTunableNumber tagPoseMinBlendDistanceMeters =\n            new LoggedTunableNumber(\"Odometry/TagPoseMinBlendDistanceMeters\", Units.inchesToMeters(24.0));\n    private static final LoggedTunableNumber tagPoseMaxBlendDistanceMeters =\n            new LoggedTunableNumber(\"Odometry/TagPoseMaxBlendDistanceMeters\", Units.inchesToMeters(36.0));\n\n    public Pose2d getPoseWhileAligning(AutoAlignCommands.ScoringTagLocation tag) {\n        Logger.recordOutput(\"AutoAlign/localization\", false);\n        Optional<Pose2d> singleTagPose = getSingleTagPose(tag.tagID);\n        if (singleTagPose.isEmpty()) return getEstimatedPose();\n\n        Logger.recordOutput(\"AutoAlign/localization\", true);\n\n        Pose2d tagPose = FieldConstants.aprilTagLayout\n                .getTagPose(tag.tagID)\n                .orElse(Pose3d.kZero)\n                .toPose2d();\n        double t = MathUtil.clamp(\n                (getEstimatedPose().getTranslation().getDistance(tagPose.getTranslation())\n                                - tagPoseMinBlendDistanceMeters.get())\n                        / (tagPoseMaxBlendDistanceMeters.get() - tagPoseMinBlendDistanceMeters.get()),\n                0.0,\n                1.0);\n        return getEstimatedPose().interpolate(singleTagPose.get(), 1.0 - t);\n    }\n\n    @AutoLogOutput(key = \"Odometry/EstimatedPose\")\n    public Pose2d getEstimatedPose() {\n        return poseEstimator.getEstimatedPosition();\n    }\n\n    public Rotation2d getRobotHeading() {\n        return getEstimatedPose().getRotation();\n    }\n\n    public void addVelocityObservation(ChassisSpeeds velocity) {\n        lastVelocity = velocity;\n    }\n\n    @AutoLogOutput(key = \"Odometry/RobotVelocity\")\n    public ChassisSpeeds getRobotVelocity() {\n        return lastVelocity;\n    }\n\n    @AutoLogOutput(key = \"Odometry/FieldRelativeVelocity\")\n    public ChassisSpeeds getFieldRelativeVelocity() {\n        return ChassisSpeeds.fromRobotRelativeSpeeds(lastVelocity, getRobotHeading());\n    }\n\n    @AutoLogOutput(key = \"Odometry/RobotSpeedMPS\")\n    public double getRobotSpeedMPS() {\n        return Math.hypot(lastVelocity.vxMetersPerSecond, lastVelocity.vyMetersPerSecond);\n    }\n\n    public void setActiveTrajectory(Pose2d... trajectory) {\n        activeTrajectory = trajectory;\n        field.getObject(\"trajectory\").setPoses(trajectory);\n        Logger.recordOutput(\"Odometry/Trajectory/Current\", trajectory);\n    }\n\n    public void clearActiveTrajectory() {\n        activeTrajectory = null;\n        field.getObject(\"trajectory\").setPoses();\n        Logger.recordOutput(\"Odometry/Trajectory/Current\", new Pose2d[0]);\n    }\n\n    public record PoseObservation(\n            Pose3d estimatedPoseMeters,\n            int numTagsSeen,\n            double avgTagDistance,\n            double timestampSecs,\n            double ambiguity) {}\n\n    public boolean addVisionMeasurement(VisionIO.PoseObservation visionPose) {\n        System.out.println(\"addVisionMeasurement was logged\");\n        Logger.recordOutput(\"Vision/Pose\", visionPose);\n        if (shouldAcceptVision(visionPose) && poseResetTimer.hasElapsed(0.1)) {\n            poseEstimator.addVisionMeasurement(\n                    visionPose.poseMeters().toPose2d(),\n                    visionPose.timeStampSecs(),\n                    getStdDevs(visionPose, XY_STD_DEV_COEFF, ROT_STD_DEV_COEFF));\n            return true;\n        }\n        return false;\n    }\n\n    private final TimeInterpolatableBuffer<Pose2d> fusedPoseBuffer = TimeInterpolatableBuffer.createBuffer(2.0);\n\n    public void addSingleTagMeasurement(VisionIO.SingleTagObservation observation) {\n        int tagIndex = observation.id() - 1;\n\n        // Skip if measurement is not the most recent\n        if (singleTagPoses[tagIndex] != null && singleTagPoses[tagIndex].timestamp() >= observation.timeStampSecs()) {\n            return;\n        }\n\n        Optional<Pose2d> poseBufferSample = fusedPoseBuffer.getSample(observation.timeStampSecs());\n        if (poseBufferSample.isEmpty()) {\n            return;\n        }\n\n        Rotation2d robotRotation = poseBufferSample.get().getRotation();\n\n        Pose3d robotToCameraPose = Pose3d.kZero.transformBy(observation.cameraPosition());\n\n        Translation2d cameraToTagTranslation = new Pose3d(\n                        Translation3d.kZero,\n                        new Rotation3d(\n                                0.0,\n                                -observation.pitch().getRadians(),\n                                -observation.yaw().getRadians()))\n                .transformBy(new Transform3d(observation.distanceMeters(), 0, 0, Rotation3d.kZero))\n                .getTranslation()\n                .rotateBy(new Rotation3d(\n                        0, observation.cameraPosition().getRotation().getY(), 0))\n                .toTranslation2d();\n        Rotation2d cameraToTagRotation =\n                robotRotation.plus(robotToCameraPose.toPose2d().getRotation().plus(cameraToTagTranslation.getAngle()));\n        Optional<Pose3d> tagPose = FieldConstants.aprilTagLayout.getTagPose(observation.id());\n        if (tagPose.isEmpty()) return;\n        Translation2d fieldToCameraTranslation = new Pose2d(\n                        tagPose.get().toPose2d().getTranslation(), cameraToTagRotation.plus(Rotation2d.k180deg))\n                .transformBy(new Transform2d(cameraToTagTranslation.getNorm(), 0.0, Rotation2d.kZero))\n                .getTranslation();\n        Pose2d robotPose = new Pose2d(\n                        fieldToCameraTranslation,\n                        robotRotation.plus(robotToCameraPose.toPose2d().getRotation()))\n                .transformBy(new Transform2d(robotToCameraPose.toPose2d(), Pose2d.kZero));\n        robotPose = new Pose2d(robotPose.getTranslation(), robotRotation);\n\n        Logger.recordOutput(\n                \"Vision/pose\",\n                new SingleTagPoseEstimate(robotPose, observation.distanceMeters(), observation.timeStampSecs()));\n\n        singleTagPoses[tagIndex] =\n                new SingleTagPoseEstimate(robotPose, observation.distanceMeters(), observation.timeStampSecs());\n    }\n\n    private static final LoggedTunableNumber timeToDiscardSingleTagObservation =\n            new LoggedTunableNumber(\"Odometry/TimeToDiscardSingleTagObservation\", 1.0);\n\n    public Optional<Pose2d> getSingleTagPose(int tagID) {\n        int tagIndex = tagID - 1;\n        if (singleTagPoses[tagIndex] == null) {\n            return Optional.empty();\n        }\n        // Check if observation is old\n        SingleTagPoseEstimate poseEstimate = singleTagPoses[tagIndex];\n        if (Timer.getTimestamp() - poseEstimate.timestamp() >= timeToDiscardSingleTagObservation.get()) {\n            return Optional.empty();\n        }\n\n        Optional<Pose2d> odometryPoseAtTime = poseBuffer.getSample(poseEstimate.timestamp());\n\n        Optional<Pose2d> pose1 =\n                odometryPoseAtTime.map(pose -> poseEstimate.pose().plus(new Transform2d(pose, getEstimatedPose())));\n        if (!pose1.isEmpty()) Logger.recordOutput(\"Vision/Pose\", pose1.get());\n        return pose1;\n    }\n\n    private Matrix<N3, N1> getStdDevs(VisionIO.PoseObservation poseObservation, double xyCoeff, double rotCoeff) {\n        double xyStdDev = xyCoeff * Math.pow(poseObservation.avgTagDistance(), 2.0) / poseObservation.numTagsSeen();\n        double rotStdDev = rotCoeff * Math.pow(poseObservation.avgTagDistance(), 2.0) / poseObservation.numTagsSeen();\n        return VecBuilder.fill(\n                xyStdDev,\n                xyStdDev,\n                DriverStation.isEnabled() && poseObservation.numTagsSeen() <= 1 ? Double.POSITIVE_INFINITY : rotStdDev);\n    }\n\n    private boolean shouldAcceptVision(VisionIO.PoseObservation poseObservation) {\n        Pose3d estimatedPose = poseObservation.poseMeters();\n        return poseObservation.numTagsSeen() >= MIN_ACCEPTED_NUM_TAGS // Must see sufficient tags\n                && (poseObservation.numTagsSeen() > 1\n                        || poseObservation.ambiguity() < MAX_AMBIGUITY) // Must be multiple tags or low ambiguity\n                // Must be within field roughly\n                && estimatedPose.getX() >= -MAX_OUTSIDE_OF_FIELD_TOLERANCE\n                && estimatedPose.getX() <= FieldConstants.fieldLength + MAX_OUTSIDE_OF_FIELD_TOLERANCE\n                && estimatedPose.getY() >= -MAX_OUTSIDE_OF_FIELD_TOLERANCE\n                && estimatedPose.getY() <= FieldConstants.fieldWidth + MAX_OUTSIDE_OF_FIELD_TOLERANCE\n                // Must not be actively flying\n                && Math.abs(estimatedPose.getZ()) <= MAX_ROBOT_Z_TOLERANCE;\n    }\n\n    public void setTrajectoryTarget(Pose2d target) {\n        Logger.recordOutput(\"Odometry/Trajectory/TargetPose\", target);\n    }\n}\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/org/team1540/robot/RobotState.java b/src/main/java/org/team1540/robot/RobotState.java
+--- a/src/main/java/org/team1540/robot/RobotState.java	(revision 8b7b4c72fba761d2215c3bb9417e679e6833e250)
++++ b/src/main/java/org/team1540/robot/RobotState.java	(date 1797627900348)
+@@ -32,11 +32,11 @@
+         if (instance == null) instance = new RobotState();
+         return instance;
+     }
+-    private RobotState(){
++
++    private RobotState() {
+         poseResetTimer.start();
+     }
+ 
+-
+     public record SingleTagPoseEstimate(Pose2d pose, double distance, double timestamp) {}
+ 
+     private final SingleTagPoseEstimate[] singleTagPoses = new SingleTagPoseEstimate[FieldConstants.aprilTagCount];
+@@ -49,7 +49,7 @@
+ 
+     private final SwerveDriveKinematics kinematics =
+             new SwerveDriveKinematics(DrivetrainConstants.getModuleTranslations());
+-  private final SwerveDrivePoseEstimator poseEstimator =
++    private final SwerveDrivePoseEstimator poseEstimator =
+             new SwerveDrivePoseEstimator(kinematics, lastGyroRotation, lastModulePositions, Pose2d.kZero);
+ 
+     private final Timer poseResetTimer = new Timer();
+@@ -146,7 +146,6 @@
+             double ambiguity) {}
+ 
+     public boolean addVisionMeasurement(VisionIO.PoseObservation visionPose) {
+-        System.out.println("addVisionMeasurement was logged");
+         Logger.recordOutput("Vision/Pose", visionPose);
+         if (shouldAcceptVision(visionPose) && poseResetTimer.hasElapsed(0.1)) {
+             poseEstimator.addVisionMeasurement(
+Index: src/main/java/org/team1540/robot/FieldConstants.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.team1540.robot;\n\nimport edu.wpi.first.apriltag.AprilTag;\nimport edu.wpi.first.apriltag.AprilTagFieldLayout;\nimport edu.wpi.first.math.geometry.Pose3d;\nimport edu.wpi.first.math.geometry.Rotation3d;\nimport edu.wpi.first.wpilibj.Filesystem;\nimport java.io.IOException;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class FieldConstants {\n\n    public static final int aprilTagCount = 12;\n\n    public static final AprilTagFieldLayout aprilTagLayout = loadLayout();\n\n    private static AprilTagFieldLayout loadLayout() {\n        try {\n            AprilTagFieldLayout originalLayout = new AprilTagFieldLayout(\n                    Filesystem.getDeployDirectory().toPath().resolve(\"apriltags.json\"));\n\n                        double fieldLength = originalLayout.getFieldLength();\n                        double fieldWidth = originalLayout.getFieldWidth();\n\n                        List<AprilTag> shiftedTags = new ArrayList<>();\n\n                        for (AprilTag tag : originalLayout.getTags()) {\n                            Pose3d rotatedPose = tag.pose.rotateBy(new Rotation3d(0, 0, Math.PI / 2));\n\n                            Pose3d shiftedPose = new Pose3d(\n                                    rotatedPose.getX() + fieldLength / 2.0,\n                                    rotatedPose.getY() + fieldWidth / 2.0,\n                                    rotatedPose.getZ(),\n                                    rotatedPose.getRotation());\n\n                            shiftedTags.add(new AprilTag(tag.ID, shiftedPose));\n                        }\n\n                        return new AprilTagFieldLayout(shiftedTags, fieldLength, fieldWidth);\n\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    public static double fieldLength = 16.722;\n    public static double fieldWidth = 8.026;\n}\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/org/team1540/robot/FieldConstants.java b/src/main/java/org/team1540/robot/FieldConstants.java
+--- a/src/main/java/org/team1540/robot/FieldConstants.java	(revision 8b7b4c72fba761d2215c3bb9417e679e6833e250)
++++ b/src/main/java/org/team1540/robot/FieldConstants.java	(date 1797625664039)
+@@ -20,24 +20,24 @@
+             AprilTagFieldLayout originalLayout = new AprilTagFieldLayout(
+                     Filesystem.getDeployDirectory().toPath().resolve("apriltags.json"));
+ 
+-                        double fieldLength = originalLayout.getFieldLength();
+-                        double fieldWidth = originalLayout.getFieldWidth();
++            double fieldLength = originalLayout.getFieldLength();
++            double fieldWidth = originalLayout.getFieldWidth();
+ 
+-                        List<AprilTag> shiftedTags = new ArrayList<>();
++            List<AprilTag> shiftedTags = new ArrayList<>();
+ 
+-                        for (AprilTag tag : originalLayout.getTags()) {
+-                            Pose3d rotatedPose = tag.pose.rotateBy(new Rotation3d(0, 0, Math.PI / 2));
++            for (AprilTag tag : originalLayout.getTags()) {
++                Pose3d rotatedPose = tag.pose.rotateBy(new Rotation3d(0, 0, Math.PI / 2));
+ 
+-                            Pose3d shiftedPose = new Pose3d(
+-                                    rotatedPose.getX() + fieldLength / 2.0,
+-                                    rotatedPose.getY() + fieldWidth / 2.0,
+-                                    rotatedPose.getZ(),
+-                                    rotatedPose.getRotation());
++                Pose3d shiftedPose = new Pose3d(
++                        rotatedPose.getX() + fieldLength / 2.0,
++                        rotatedPose.getY() + fieldWidth / 2.0,
++                        rotatedPose.getZ(),
++                        rotatedPose.getRotation());
+ 
+-                            shiftedTags.add(new AprilTag(tag.ID, shiftedPose));
+-                        }
++                shiftedTags.add(new AprilTag(tag.ID, shiftedPose));
++            }
+ 
+-                        return new AprilTagFieldLayout(shiftedTags, fieldLength, fieldWidth);
++            return new AprilTagFieldLayout(shiftedTags, fieldLength, fieldWidth);
+ 
+         } catch (IOException e) {
+             throw new RuntimeException(e);
+Index: src/main/java/org/team1540/robot/subsystems/Vision/Vision.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package org.team1540.robot.subsystems.Vision;\n\nimport edu.wpi.first.math.geometry.Pose3d;\nimport edu.wpi.first.wpilibj.Alert;\nimport edu.wpi.first.wpilibj2.command.SubsystemBase;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport org.littletonrobotics.junction.Logger;\nimport org.team1540.robot.FieldConstants;\nimport org.team1540.robot.RobotState;\nimport org.team1540.robot.util.LoggedTracer;\n\npublic class Vision extends SubsystemBase {\n    VisionIO[] cameraIOs;\n    VisionIOInputsAutoLogged[] cameraInputs;\n    Alert[] disconnectedAlerts;\n\n    ArrayList<Pose3d> lastRejectedPoses = new ArrayList<>();\n    ArrayList<Pose3d> lastAcceptedPoses = new ArrayList<>();\n    ArrayList<Pose3d> lastSeenTagPoses = new ArrayList<>();\n\n    private static boolean hasInstance = false;\n\n    private Vision(VisionIO[] ios) {\n        if (hasInstance) throw new IllegalStateException(\"instance of vision already exists\");\n        hasInstance = true;\n        this.cameraIOs = ios;\n        cameraInputs = new VisionIOInputsAutoLogged[ios.length];\n        disconnectedAlerts = new Alert[ios.length];\n        for (int i = 0; i < ios.length; i++) {\n            cameraInputs[i] = new VisionIOInputsAutoLogged();\n            disconnectedAlerts[i] = new Alert(ios[i].name + \" disconnected\", Alert.AlertType.kError);\n        }\n    }\n\n    @Override\n    public void periodic() {\n        System.out.println(\"called vision periodic\");\n        System.out.println(\"cameraIOs is null: \" + (cameraIOs == null));\n        System.out.println(\"Camera count: \" + cameraIOs.length);\n\n        RobotState robotState = RobotState.getInstance();\n        LoggedTracer.reset();\n\n        lastSeenTagPoses.clear();\n        lastRejectedPoses.clear();\n        lastAcceptedPoses.clear();\n\n        // Cycling through Cameras\n        for (int i = 0; i < cameraIOs.length; i++) {\n            System.out.println(\"called a motor\");\n\n            // Updating inputs of camera\n            VisionIOInputsAutoLogged input = cameraInputs[i];\n            cameraIOs[i].updateInputs(cameraInputs[i]);\n\n            Logger.processInputs(\"Vision/\" + cameraIOs[i].name, cameraInputs[i]);\n\n            // Sending pose observations to robot state and adding them to rejected or accepted pose lists based on if\n            // they are good\n            System.out.println(\"obs: \" + Arrays.toString(input.poseObs));\n            for (VisionIO.PoseObservation obs : input.poseObs) {\n                if (robotState.addVisionMeasurement(obs)) {\n                    lastAcceptedPoses.add(obs.poseMeters());\n                } else {\n                    lastRejectedPoses.add(obs.poseMeters());\n                }\n            }\n\n            //             Sending single tag observations to robot state\n            for (VisionIO.SingleTagObservation obs : input.singleTagObs) {\n                robotState.addSingleTagMeasurement(obs);\n            }\n            // temporarily removed due to a lack of compatability with robot state\n\n            // Adding single tag observations to last tags seen list\n            if (input.seenTags.length > 0) {\n                lastSeenTagPoses.addAll(Arrays.stream(input.seenTags)\n                        .mapToObj(tagID ->\n                                FieldConstants.aprilTagLayout.getTagPose(tagID).orElse(Pose3d.kZero))\n                        .toList());\n            }\n        }\n\n        // Logging yayyy\n\n        Logger.recordOutput(\"Vision/RejectedPoses\", lastRejectedPoses.toArray(new Pose3d[0]));\n        Logger.recordOutput(\"Vision/AcceptedPoses\", lastAcceptedPoses.toArray(new Pose3d[0]));\n        Logger.recordOutput(\"Vision/SeenTagPoses\", lastSeenTagPoses.toArray(new Pose3d[0]));\n\n        LoggedTracer.record(\"Vision\");\n    }\n\n    public static Vision createVisionReal() {\n        return new Vision(new VisionIOPhoton[] {\n            new VisionIOPhoton(VisionConstants.L_CAMERA_NAME, VisionConstants.L_CAMERA_TRANSFORM),\n            new VisionIOPhoton(VisionConstants.R_CAMERA_NAME, VisionConstants.R_CAMERA_TRANSFORM),\n            new VisionIOPhoton(VisionConstants.B_CAMERA_NAME, VisionConstants.B_CAMERA_TRANSFORM)\n        });\n    }\n\n    public static Vision createVisionSim() {\n        return new Vision(new VisionIOSim[] {\n            new VisionIOSim(VisionConstants.L_CAMERA_NAME, VisionConstants.L_CAMERA_TRANSFORM),\n            new VisionIOSim(VisionConstants.R_CAMERA_NAME, VisionConstants.R_CAMERA_TRANSFORM),\n            new VisionIOSim(VisionConstants.B_CAMERA_NAME, VisionConstants.B_CAMERA_TRANSFORM)\n        });\n    }\n\n    public Vision createVisionDummy() {\n        return new Vision(new VisionIO[] {\n            new VisionIO(VisionConstants.L_CAMERA_NAME) {},\n            new VisionIO(VisionConstants.R_CAMERA_NAME) {},\n            new VisionIO(VisionConstants.B_CAMERA_NAME) {}\n        });\n    }\n}\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/org/team1540/robot/subsystems/Vision/Vision.java b/src/main/java/org/team1540/robot/subsystems/Vision/Vision.java
+--- a/src/main/java/org/team1540/robot/subsystems/Vision/Vision.java	(revision 8b7b4c72fba761d2215c3bb9417e679e6833e250)
++++ b/src/main/java/org/team1540/robot/subsystems/Vision/Vision.java	(date 1797627900371)
+@@ -35,9 +35,6 @@
+ 
+     @Override
+     public void periodic() {
+-        System.out.println("called vision periodic");
+-        System.out.println("cameraIOs is null: " + (cameraIOs == null));
+-        System.out.println("Camera count: " + cameraIOs.length);
+ 
+         RobotState robotState = RobotState.getInstance();
+         LoggedTracer.reset();
+@@ -48,7 +45,6 @@
+ 
+         // Cycling through Cameras
+         for (int i = 0; i < cameraIOs.length; i++) {
+-            System.out.println("called a motor");
+ 
+             // Updating inputs of camera
+             VisionIOInputsAutoLogged input = cameraInputs[i];

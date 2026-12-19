@@ -93,7 +93,7 @@ public class AutoAlignController {
             return new ChassisSpeeds(0, 0, headingVelocity);
         }
 
-        if (headingError < Math.toRadians(1.0)) {
+        if (headingError < Math.toRadians(0.05)) {
             headingVelocity = 0.0;
         }
 
