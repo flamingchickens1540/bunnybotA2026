@@ -54,7 +54,7 @@ public class RobotState {
 
     private final Timer poseResetTimer = new Timer();
 
-    private final TimeInterpolatableBuffer<Pose2d> poseBuffer = TimeInterpolatableBuffer.createBuffer(0.5);
+    private final TimeInterpolatableBuffer<Pose2d> poseBuffer = TimeInterpolatableBuffer.createBuffer(2);
 
     private final Field2d field = new Field2d();
     private Pose2d[] activeTrajectory;
@@ -157,8 +157,6 @@ public class RobotState {
         return false;
     }
 
-    private final TimeInterpolatableBuffer<Pose2d> fusedPoseBuffer = TimeInterpolatableBuffer.createBuffer(2.0);
-
     public void addSingleTagMeasurement(VisionIO.SingleTagObservation observation) {
         int tagIndex = observation.id() - 1;
 
@@ -167,7 +165,7 @@ public class RobotState {
             return;
         }
 
-        Optional<Pose2d> poseBufferSample = fusedPoseBuffer.getSample(observation.timeStampSecs());
+        Optional<Pose2d> poseBufferSample =  poseBuffer.getSample(observation.timeStampSecs());
         if (poseBufferSample.isEmpty()) {
             return;
         }
@@ -200,6 +198,10 @@ public class RobotState {
                         robotRotation.plus(robotToCameraPose.toPose2d().getRotation()))
                 .transformBy(new Transform2d(robotToCameraPose.toPose2d(), Pose2d.kZero));
         robotPose = new Pose2d(robotPose.getTranslation(), robotRotation);
+
+        Logger.recordOutput(
+                "Vision/SingleTagPose/" + observation.id(),
+                robotPose);
 
         Logger.recordOutput(
                 "Vision/pose",

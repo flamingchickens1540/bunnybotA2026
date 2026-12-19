@@ -67,8 +67,7 @@ public class VisionIOPhoton extends VisionIO {
             for (PhotonTrackedTarget target : result.getTargets()) {
                 singleTagObs.add(new SingleTagObservation(
                         target.getFiducialId(),
-                        target.getBestCameraToTarget(),
-                        Rotation2d.fromDegrees(target.getYaw()),
+                        cameraTransform,Rotation2d.fromDegrees(target.getYaw()),
                         Rotation2d.fromDegrees(target.getPitch()),
                         target.getBestCameraToTarget().getTranslation().getNorm(),
                         result.getTimestampSeconds()));

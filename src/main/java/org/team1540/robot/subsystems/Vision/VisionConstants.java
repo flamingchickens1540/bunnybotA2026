@@ -25,7 +25,7 @@ public class VisionConstants {
             -1 * Units.inchesToMeters(5.996),
             0,
             Units.inchesToMeters(33.816),
-            new Rotation3d(0, Units.degreesToRadians(-20), 0));
+            new Rotation3d(0, Units.degreesToRadians(-20), 180));
 
     public static final double XY_STD_DEV_COEFF = 0.10;
     public static final double ROT_STD_DEV_COEFF = 0.25;
