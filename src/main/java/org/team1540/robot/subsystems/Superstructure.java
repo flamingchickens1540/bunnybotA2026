@@ -19,12 +19,13 @@ public class Superstructure extends SubsystemBase {
     public static final double PIVOT_HEIGHT_ABOVE_CARRIAGE_IN = 10;
     public static final double ARM_LENGTH_IN = 10;
     public static final double WRIST_GROUND_OFFSET_DEG = -90;
+    public static final double ARM_DEPLOY_HEIGHT_IN = 20;
 
     public enum SuperstructureState {
         STOW(1, Rotation2d.fromDegrees(100), Rotation2d.fromDegrees(90)),
         STOW_CONE(1, Rotation2d.fromDegrees(70), Rotation2d.fromDegrees(278)),
         STOW_TIPPED_CONE(1, Rotation2d.fromDegrees(90), Rotation2d.fromDegrees(140)),
-        DROP_TIPPED(40, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(0)),
+        DROP_TIPPED(40, Rotation2d.fromDegrees(45), Rotation2d.fromDegrees(20)),
         DROP_NORMAL(40, Rotation2d.fromDegrees(0), Rotation2d.fromDegrees(190)),
         DROP_NORMAL_AGGRESSIVE(40, Rotation2d.fromDegrees(60), Rotation2d.fromDegrees(60)),
         INTAKE_TIPPED(5.5, Rotation2d.fromDegrees(-45), Rotation2d.fromDegrees(70)),
@@ -81,11 +82,15 @@ public class Superstructure extends SubsystemBase {
     }
 
     public Command goToJointElevFirst(double elevatorHeightInches, Rotation2d armAngle, Rotation2d wristAngle) {
-        return Commands.sequence(
+        // Deploy the arm/wrist once the elevator is partway up, instead of waiting for it to finish.
+        // Clamp the trigger height to half the target so low setpoints can't wait forever.
+        double deployHeightMeters = Units.inchesToMeters(Math.min(ARM_DEPLOY_HEIGHT_IN, elevatorHeightInches / 2.0));
+        return Commands.parallel(
                 elevator.goToSetpoint(Units.inchesToMeters(elevatorHeightInches)),
-                Commands.parallel(
-                        arm.commandMoveToPosition(armAngle),
-                        wrist.commandMoveToPosition(wristMotorAngle(armAngle, wristAngle))));
+                Commands.waitUntil(() -> elevator.getPosition() >= deployHeightMeters)
+                        .andThen(Commands.parallel(
+                                arm.commandMoveToPosition(armAngle),
+                                wrist.commandMoveToPosition(wristMotorAngle(armAngle, wristAngle)))));
     }
 
     public static Rotation2d wristMotorAngle(Rotation2d armAngle, Rotation2d wristAngle) {
@@ -124,7 +129,7 @@ public class Superstructure extends SubsystemBase {
     }
 
     public Command stow() {
-        return goTo(SuperstructureState.STOW).andThen(intake.doState(Intake.IntakeState.STILL));
+        return Commands.parallel(goTo(SuperstructureState.STOW), (intake.doState(Intake.IntakeState.STILL)));
     }
 
     public Command stowConeNormal() {
@@ -145,14 +150,14 @@ public class Superstructure extends SubsystemBase {
     public Command dropNormalAggressive() {
         return Commands.sequence(
                         goToElev(SuperstructureState.DROP_NORMAL_AGGRESSIVE),
-                        Commands.waitSeconds(0.3),
+                        Commands.waitSeconds(0.2),
                         intake.dropNormal())
                 .andThen(goTo(SuperstructureState.STOW));
     }
 
     public Command dropTipped() {
         return Commands.sequence(
-                        goToElev(SuperstructureState.DROP_TIPPED), Commands.waitSeconds(0.3), intake.dropTipped())
+                        goToElev(SuperstructureState.DROP_TIPPED), Commands.waitSeconds(0.2), intake.dropTipped())
                 .andThen(goTo(SuperstructureState.STOW));
     }
 }

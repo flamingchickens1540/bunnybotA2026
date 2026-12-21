@@ -40,7 +40,6 @@ public class DriverControls {
 
         intake = controller.leftBumper();
         drop = controller.rightBumper();
-
         stow = controller.a();
         stowConeNormal = controller.povLeft();
         stowConeTipped = controller.povRight();

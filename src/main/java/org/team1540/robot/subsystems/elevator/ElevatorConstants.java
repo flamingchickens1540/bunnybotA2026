@@ -23,8 +23,8 @@ public class ElevatorConstants {
     public static double KV = 2.5;
     public static double KS = 0.2;
     public static double KA = 0.04;
-    public static final double CRUISE_VELOCITY_MPS = 1.0;
-    public static final double MAXIMUM_ACCELERATION_MPS2 = 2.0;
+    public static final double CRUISE_VELOCITY_MPS = 8;
+    public static final double MAXIMUM_ACCELERATION_MPS2 = 4.0;
 
     public static double POSITION_TOLERANCE_METERS = 1 / 100.0;
 }

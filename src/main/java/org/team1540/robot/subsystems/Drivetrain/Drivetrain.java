@@ -180,8 +180,12 @@ public class Drivetrain extends SubsystemBase {
         // Update tunable PID constants
         LoggedTunableNumber.ifChanged(
                 hashCode(),
-                () -> trajectoryController.setTranslationPID(
-                        translationKP.get(), translationKI.get(), translationKD.get()),
+                () -> {
+                    trajectoryController.setTranslationPID(
+                            translationKP.get(), translationKI.get(), translationKD.get());
+                    autoAlignController.setTranslationPID(
+                            translationKP.get(), translationKI.get(), translationKD.get());
+                },
                 translationKP,
                 translationKI,
                 translationKD);
@@ -190,10 +194,25 @@ public class Drivetrain extends SubsystemBase {
                 () -> {
                     trajectoryController.setHeadingPID(rotationKP.get(), rotationKI.get(), rotationKD.get());
                     headingController.setPID(rotationKP.get(), rotationKI.get(), rotationKD.get());
+                    autoAlignController.setHeadingPID(rotationKP.get(), rotationKI.get(), rotationKD.get());
                 },
                 rotationKP,
                 rotationKI,
                 rotationKD);
+        LoggedTunableNumber.ifChanged(
+                hashCode(),
+                () -> {
+                    autoAlignController.setTranslationConstraints(
+                            MAX_LINEAR_SPEED_MPS * autoAlignLinearSpeedFactor.get(),
+                            MAX_LINEAR_ACCEL_MPS * autoAlignLinearAccelFactor.get());
+                    autoAlignController.setRotationConstraints(
+                            MAX_ANGULAR_SPEED_RAD_PER_SEC * autoAlignRotationSpeedFactor.get(),
+                            MAX_ANGULAR_ACCEL_RAD_PER_SEC * autoAlignRotationAccelFactor.get());
+                },
+                autoAlignLinearSpeedFactor,
+                autoAlignLinearAccelFactor,
+                autoAlignRotationSpeedFactor,
+                autoAlignRotationAccelFactor);
 
         // Update alerts
         gyroDisconnectedAlert.set(!gyroInputs.connected);
@@ -388,6 +407,15 @@ public class Drivetrain extends SubsystemBase {
     }
 
     public Command driveToPoseCommand(Supplier<Pose2d> goalPose, Supplier<Pose2d> poseEstimateSource) {
+        return driveToPoseCommand(goalPose, poseEstimateSource, this::atAutoAlignGoal);
+    }
+
+    /**
+     * Drives toward goalPose until finished returns true. Use this when goalPose is a moving
+     * intermediate waypoint, so the command doesn't end just because a waypoint was reached.
+     */
+    public Command driveToPoseCommand(
+            Supplier<Pose2d> goalPose, Supplier<Pose2d> poseEstimateSource, BooleanSupplier finished) {
         return Commands.startRun(
                         () -> {
                             autoAlignController.setGoal(goalPose);
@@ -397,7 +425,7 @@ public class Drivetrain extends SubsystemBase {
                                 poseEstimateSource.get(),
                                 RobotState.getInstance().getRobotVelocity())),
                         this)
-                .until(this::atAutoAlignGoal)
+                .until(finished)
                 .finallyDo(() -> {
                     isAutoAligning = false;
                     stop();

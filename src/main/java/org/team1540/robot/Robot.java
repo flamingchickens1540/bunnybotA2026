@@ -92,7 +92,6 @@ public class Robot extends LoggedRobot {
     /** This function is called periodically during all modes. */
     @Override
     public void robotPeriodic() {
-        Logger.recordOutput("Vision/pose", RobotState.getInstance().getEstimatedPose());
         // Switch main robot thread to high priority to improve loop timing
         Threads.setCurrentThreadPriority(true, 99);
         // Runs the Scheduler. This is responsible for polling buttons, adding

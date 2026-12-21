@@ -29,7 +29,9 @@ public class Intake extends SubsystemBase {
     private static boolean hasInstance = false;
     private final IntakeIO io;
 
-    private Debouncer coneDebounce = new Debouncer(0.5);
+    private IntakeState currentState = IntakeState.STILL;
+
+    private Debouncer coneDebounce = new Debouncer(0.4);
 
     private IntakeIOInputsAutoLogged inputs = new IntakeIOInputsAutoLogged();
     private final Alert alertIntakeDisconnected = new Alert("Intake disconnected", Alert.AlertType.kError);
@@ -84,14 +86,28 @@ public class Intake extends SubsystemBase {
                 .andThen(doState(IntakeState.STILL));
     }
 
+    /** Runs the rollers at the given state's voltage while scheduled, then stops them. */
+    public Command runRollers(IntakeState state) {
+        return Commands.startEnd(() -> setState(state), this::stop, this);
+    }
+
     public void stop() {
-        io.setIntakeVoltage(0);
+        setState(IntakeState.STILL);
+    }
+
+    private void setState(IntakeState state) {
+        currentState = state;
+        io.setIntakeVoltage(state.volts);
+    }
+
+    public IntakeState getState() {
+        return currentState;
     }
 
     public Command doState(IntakeState state) {
         return Commands.runOnce(
                 () -> {
-                    io.setIntakeVoltage(state.volts);
+                    setState(state);
                 },
                 this);
     }

@@ -10,6 +10,7 @@ import edu.wpi.first.math.geometry.*;
 import edu.wpi.first.math.interpolation.TimeInterpolatableBuffer;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
+import edu.wpi.first.math.kinematics.SwerveDriveOdometry;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
@@ -52,9 +53,16 @@ public class RobotState {
     private final SwerveDrivePoseEstimator poseEstimator =
             new SwerveDrivePoseEstimator(kinematics, lastGyroRotation, lastModulePositions, Pose2d.kZero);
 
+    // Wheels + gyro only, never corrected by vision. Single-tag poses are moved forward from the moment the camera
+    // took the picture to now by how far odometry says the robot moved in between. Using the fused estimate for that
+    // would also add in any vision corrections that happened in between, which aren't robot motion.
+    private final SwerveDriveOdometry odometry =
+            new SwerveDriveOdometry(kinematics, lastGyroRotation, lastModulePositions, Pose2d.kZero);
+
     private final Timer poseResetTimer = new Timer();
 
-    private final TimeInterpolatableBuffer<Pose2d> poseBuffer = TimeInterpolatableBuffer.createBuffer(0.5);
+    // Must cover timeToDiscardSingleTagObservation, otherwise old lookups silently return the oldest sample
+    private final TimeInterpolatableBuffer<Pose2d> odometryBuffer = TimeInterpolatableBuffer.createBuffer(2.0);
 
     private final Field2d field = new Field2d();
     private Pose2d[] activeTrajectory;
@@ -68,7 +76,7 @@ public class RobotState {
         lastGyroRotation = gyroAngle;
 
         poseEstimator.updateWithTime(timestamp, gyroAngle, modulePositions);
-        poseBuffer.addSample(timestamp, poseEstimator.getEstimatedPosition());
+        odometryBuffer.addSample(timestamp, odometry.update(gyroAngle, modulePositions));
         field.setRobotPose(getEstimatedPose());
         Logger.recordOutput("Odometry/poseEstimate", getEstimatedPose());
     }
@@ -146,7 +154,6 @@ public class RobotState {
             double ambiguity) {}
 
     public boolean addVisionMeasurement(VisionIO.PoseObservation visionPose) {
-        Logger.recordOutput("Vision/Pose", visionPose);
         if (shouldAcceptVision(visionPose) && poseResetTimer.hasElapsed(0.1)) {
             poseEstimator.addVisionMeasurement(
                     visionPose.poseMeters().toPose2d(),
@@ -157,24 +164,27 @@ public class RobotState {
         return false;
     }
 
-    private final TimeInterpolatableBuffer<Pose2d> fusedPoseBuffer = TimeInterpolatableBuffer.createBuffer(2.0);
-
     public void addSingleTagMeasurement(VisionIO.SingleTagObservation observation) {
         int tagIndex = observation.id() - 1;
+        if (tagIndex < 0 || tagIndex >= singleTagPoses.length) return;
 
         // Skip if measurement is not the most recent
         if (singleTagPoses[tagIndex] != null && singleTagPoses[tagIndex].timestamp() >= observation.timeStampSecs()) {
             return;
         }
 
-        Optional<Pose2d> poseBufferSample = fusedPoseBuffer.getSample(observation.timeStampSecs());
-        if (poseBufferSample.isEmpty()) {
+        Optional<Pose3d> tagPose = FieldConstants.aprilTagLayout.getTagPose(observation.id());
+        if (tagPose.isEmpty()) return;
+
+        // Robot heading when the picture was taken
+        Optional<Pose2d> poseAtCaptureTime = poseEstimator.sampleAt(observation.timeStampSecs());
+        if (poseAtCaptureTime.isEmpty()) {
             return;
         }
 
-        Rotation2d robotRotation = poseBufferSample.get().getRotation();
+        Rotation2d robotRotation = poseAtCaptureTime.get().getRotation();
 
-        Pose3d robotToCameraPose = Pose3d.kZero.transformBy(observation.cameraPosition());
+        Pose3d robotToCameraPose = Pose3d.kZero.transformBy(observation.robotToCamera());
 
         Translation2d cameraToTagTranslation = new Pose3d(
                         Translation3d.kZero,
@@ -185,12 +195,10 @@ public class RobotState {
                 .transformBy(new Transform3d(observation.distanceMeters(), 0, 0, Rotation3d.kZero))
                 .getTranslation()
                 .rotateBy(new Rotation3d(
-                        0, observation.cameraPosition().getRotation().getY(), 0))
+                        0, observation.robotToCamera().getRotation().getY(), 0))
                 .toTranslation2d();
         Rotation2d cameraToTagRotation =
                 robotRotation.plus(robotToCameraPose.toPose2d().getRotation().plus(cameraToTagTranslation.getAngle()));
-        Optional<Pose3d> tagPose = FieldConstants.aprilTagLayout.getTagPose(observation.id());
-        if (tagPose.isEmpty()) return;
         Translation2d fieldToCameraTranslation = new Pose2d(
                         tagPose.get().toPose2d().getTranslation(), cameraToTagRotation.plus(Rotation2d.k180deg))
                 .transformBy(new Transform2d(cameraToTagTranslation.getNorm(), 0.0, Rotation2d.kZero))
@@ -201,9 +209,7 @@ public class RobotState {
                 .transformBy(new Transform2d(robotToCameraPose.toPose2d(), Pose2d.kZero));
         robotPose = new Pose2d(robotPose.getTranslation(), robotRotation);
 
-        Logger.recordOutput(
-                "Vision/pose",
-                new SingleTagPoseEstimate(robotPose, observation.distanceMeters(), observation.timeStampSecs()));
+        Logger.recordOutput("Vision/SingleTag/LatestRawPose", robotPose);
 
         singleTagPoses[tagIndex] =
                 new SingleTagPoseEstimate(robotPose, observation.distanceMeters(), observation.timeStampSecs());
@@ -214,7 +220,7 @@ public class RobotState {
 
     public Optional<Pose2d> getSingleTagPose(int tagID) {
         int tagIndex = tagID - 1;
-        if (singleTagPoses[tagIndex] == null) {
+        if (tagIndex < 0 || tagIndex >= singleTagPoses.length || singleTagPoses[tagIndex] == null) {
             return Optional.empty();
         }
         // Check if observation is old
@@ -223,12 +229,13 @@ public class RobotState {
             return Optional.empty();
         }
 
-        Optional<Pose2d> odometryPoseAtTime = poseBuffer.getSample(poseEstimate.timestamp());
+        Optional<Pose2d> odometryPoseAtTime = odometryBuffer.getSample(poseEstimate.timestamp());
+        if (odometryPoseAtTime.isEmpty()) return Optional.empty();
 
-        Optional<Pose2d> pose1 =
-                odometryPoseAtTime.map(pose -> poseEstimate.pose().plus(new Transform2d(pose, getEstimatedPose())));
-        if (!pose1.isEmpty()) Logger.recordOutput("Vision/Pose", pose1.get());
-        return pose1;
+        // Move the estimate forward by how far the robot has driven since the picture was taken
+        Pose2d pose = poseEstimate.pose().plus(new Transform2d(odometryPoseAtTime.get(), odometry.getPoseMeters()));
+        Logger.recordOutput("AutoAlign/SingleTagPose", pose);
+        return Optional.of(pose);
     }
 
     private Matrix<N3, N1> getStdDevs(VisionIO.PoseObservation poseObservation, double xyCoeff, double rotCoeff) {
@@ -246,10 +253,10 @@ public class RobotState {
                 && (poseObservation.numTagsSeen() > 1
                         || poseObservation.ambiguity() < MAX_AMBIGUITY) // Must be multiple tags or low ambiguity
                 // Must be within field roughly
-                && estimatedPose.getX() >= -MAX_OUTSIDE_OF_FIELD_TOLERANCE
-                && estimatedPose.getX() <= FieldConstants.fieldLength + MAX_OUTSIDE_OF_FIELD_TOLERANCE
-                && estimatedPose.getY() >= -MAX_OUTSIDE_OF_FIELD_TOLERANCE
-                && estimatedPose.getY() <= FieldConstants.fieldWidth + MAX_OUTSIDE_OF_FIELD_TOLERANCE
+                && estimatedPose.getX() >= FieldConstants.fieldMinX - MAX_OUTSIDE_OF_FIELD_TOLERANCE
+                && estimatedPose.getX() <= FieldConstants.fieldMaxX + MAX_OUTSIDE_OF_FIELD_TOLERANCE
+                && estimatedPose.getY() >= FieldConstants.fieldMinY - MAX_OUTSIDE_OF_FIELD_TOLERANCE
+                && estimatedPose.getY() <= FieldConstants.fieldMaxY + MAX_OUTSIDE_OF_FIELD_TOLERANCE
                 // Must not be actively flying
                 && Math.abs(estimatedPose.getZ()) <= MAX_ROBOT_Z_TOLERANCE;
     }
